@@ -62,7 +62,7 @@ public class SoundSensor : MonoBehaviour
         LastHeardRadius = 0f;
         LastHeardTime = 0f;
 
-        Debug.Log("Sound cleared");
+        // Debug.Log("Sound cleared");
     }
 
     private void OnEnable()

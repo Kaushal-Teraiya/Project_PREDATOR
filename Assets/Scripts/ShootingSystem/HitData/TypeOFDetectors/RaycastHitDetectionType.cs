@@ -16,8 +16,8 @@ public class RaycastHitDetectionType : HitDetector
             {
                 continue;
             }
-            Debug.Log(hitInfo.collider.name);
-            Debug.Log(hitInfo.collider.transform.root.name);
+            // Debug.Log(hitInfo.collider.name);
+            // Debug.Log(hitInfo.collider.transform.root.name);
             hitResult.success = true;
             hitResult.hitObject = hitInfo.collider.gameObject;
             hitResult.hitPosition = hitInfo.point;

@@ -84,7 +84,7 @@ public class SearchPoint : MonoBehaviour
         {
             if (!angularSlotsList[i].isBlocked && !angularSlotsList[i].isOccupied)
             {
-                Debug.Log("GENERATED SLOTS");
+                // Debug.Log("GENERATED SLOTS");
                 AngularSlots slot = angularSlotsList[i];
                 slot.isOccupied = true;
                 angularSlotsList[i] = slot;
@@ -92,7 +92,7 @@ public class SearchPoint : MonoBehaviour
             }
 
         }
-        Debug.Log("NO SLOTS");
+        // Debug.Log("NO SLOTS");
         return -1;
 
     }
@@ -131,10 +131,10 @@ public class SearchPoint : MonoBehaviour
     {
         if (currentOccupant != requester)
         {
-            Debug.Log($"{requester.name} tried to release {name} but is not occupant");
+            // Debug.Log($"{requester.name} tried to release {name} but is not occupant");
             return;
         }
-        Debug.Log($"{requester.name} RELEASED {name}");
+        // Debug.Log($"{requester.name} RELEASED {name}");
         SetArrivalRadius(0.3f);
         currentOccupant = null;
     }
@@ -143,7 +143,7 @@ public class SearchPoint : MonoBehaviour
     {
         if (IsOccupied)
         {
-            Debug.Log($"{requester.name} FAILED to claim {name} (occupied by {currentOccupant.name})");
+            // Debug.Log($"{requester.name} FAILED to claim {name} (occupied by {currentOccupant.name})");
             return false;
         }
 
@@ -161,7 +161,7 @@ public class SearchPoint : MonoBehaviour
         currentOccupant = requester;
         SetArrivalRadius(10f);
 
-        Debug.Log($"{requester.name} CLAIMED {name}");
+        // Debug.Log($"{requester.name} CLAIMED {name}");
         return true;
 
     }

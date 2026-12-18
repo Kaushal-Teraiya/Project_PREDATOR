@@ -20,7 +20,7 @@ public class AmmoUI : MonoBehaviour
     {
         if (ammoText == null || currentWeapon == null)
         {
-            Debug.Log("[AmmoUI] Ammo text or currentWeapon is Null.");
+            // Debug.Log("[AmmoUI] Ammo text or currentWeapon is Null.");
             return;
         }
         string currentAmmo = currentWeapon.currentAmmo.ToString();
@@ -32,7 +32,7 @@ public class AmmoUI : MonoBehaviour
     {
         if (currentWeapon == null)
         {
-            Debug.Log("[AmmoUI] Current weapon is null inside update");
+            // Debug.Log("[AmmoUI] Current weapon is null inside update");
             return;
         }
 

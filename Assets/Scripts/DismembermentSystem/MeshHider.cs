@@ -20,7 +20,7 @@ public class MeshHider : MonoBehaviour
 
         dismemberedBone = bone;
 
-        Debug.Log($"Hiding {dismemberedBone.name}");
+        // Debug.Log($"Hiding {dismemberedBone.name}");
 
         if (originalMesh == null)
         {
@@ -77,8 +77,8 @@ public class MeshHider : MonoBehaviour
 
         originalSkinnedMeshRenderer.sharedMesh = newMesh;
 
-        Debug.Log($"Removed Vertices: {dismemberedVertices.Count}");
-        Debug.Log($"Remaining Triangles: {remainingTrianglesVertices.Count / 3}");
+        // Debug.Log($"Removed Vertices: {dismemberedVertices.Count}");
+        // Debug.Log($"Remaining Triangles: {remainingTrianglesVertices.Count / 3}");
     }
 
     [ContextMenu("Restore Original Mesh")]

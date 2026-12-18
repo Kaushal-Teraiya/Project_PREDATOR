@@ -40,7 +40,7 @@ public class GroundMovement : IMovementLogic
         {
             bool recovered = TryRecoverToNavMesh();
 
-            Debug.Log($"OFF NAVMESH | Position: {transform.position} | Recovery: {recovered} | OnNavMesh: {agent.isOnNavMesh}");
+            // Debug.Log($"OFF NAVMESH | Position: {transform.position} | Recovery: {recovered} | OnNavMesh: {agent.isOnNavMesh}");
 
             if (!recovered)
                 return;
@@ -158,7 +158,7 @@ public class GroundMovement : IMovementLogic
     {
         if (!owner.CanRotate)
         {
-            Debug.Log("Rotation blocked by canRotate");
+            // Debug.Log("Rotation blocked by canRotate");
             return false;
         }
 

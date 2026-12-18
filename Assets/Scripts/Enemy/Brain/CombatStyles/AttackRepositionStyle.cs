@@ -11,7 +11,7 @@ public class AttackRepositionStyle : ICombatStyle
 
     public void Enter()
     {
-        Debug.Log("[AttackReposition Style ENTER]");
+        // Debug.Log("[AttackReposition Style ENTER]");
         //brain.SelectNextBand();
         needsFreshReposition = brain.GetCurrentCombatBand() == EnemyBrain.CombatBand.Far;
     }
@@ -66,7 +66,7 @@ public class AttackRepositionStyle : ICombatStyle
             if (hit.collider.transform.root == brain.player.transform)
                 break;
 
-            Debug.Log("[AttackRepositionStyle] Obstacle: " + hit.collider.name);
+            // Debug.Log("[AttackRepositionStyle] Obstacle: " + hit.collider.name);
             return true;
         }
 
@@ -80,7 +80,7 @@ public class AttackRepositionStyle : ICombatStyle
 
     public void HandleAttackEnd()
     {
-        Debug.Log("Attack Reposition Style");
+        // Debug.Log("Attack Reposition Style");
         brain.SetIsCommitedToReposition(false);
         brain.SelectNextBand();
 
@@ -123,12 +123,12 @@ public class AttackRepositionStyle : ICombatStyle
 
     public void Exit()
     {
-        Debug.Log("[AttackReposition Style EXIT]");
+        // Debug.Log("[AttackReposition Style EXIT]");
     }
 
     public void Tick()
     {
-        Debug.Log("[AttackReposition Style TICK]");
+        // Debug.Log("[AttackReposition Style TICK]");
     }
 
     public void OnRepositionComplete()

@@ -10,16 +10,16 @@ public class LimbRagdollSetup : MonoBehaviour
             RecursiveRagdollSetup(childBone);
         }
 
-        Debug.Log("Ragdoll created.");
+        // Debug.Log("Ragdoll created.");
     }
 
     private void RecursiveRagdollSetup(Transform childBone)
     {
-        Debug.Log($"Checking: {childBone.name}");
+        // Debug.Log($"Checking: {childBone.name}");
 
         if (SeveredBoneRegistry.dismemberedBones.Contains(childBone))
         {
-            Debug.Log($"Skipping severed bone: {childBone.name}");
+            // Debug.Log($"Skipping severed bone: {childBone.name}");
             return;
         }
 
@@ -132,9 +132,9 @@ public class LimbRagdollSetup : MonoBehaviour
 
         float length = Vector3.Distance(bone.position, child.position);
 
-        Debug.Log($"{bone.name} -> {child.name} Length: {length}");
-        Debug.Log($"{bone.name} Scale: {bone.lossyScale}");
-        Debug.Log($"{bone.name} -> {child.name} Length: {length}");
+        // Debug.Log($"{bone.name} -> {child.name} Length: {length}");
+        // Debug.Log($"{bone.name} Scale: {bone.lossyScale}");
+        // Debug.Log($"{bone.name} -> {child.name} Length: {length}");
 
         CapsuleCollider capsuleCollider = GetOrAdd<CapsuleCollider>(bone.gameObject);
 

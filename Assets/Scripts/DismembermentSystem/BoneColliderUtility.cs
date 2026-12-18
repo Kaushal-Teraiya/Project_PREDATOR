@@ -59,9 +59,9 @@ public static class BoneColliderUtility
 
         float length = Vector3.Distance(bone.position, child.position);
 
-        Debug.Log($"{bone.name} -> {child.name} Length: {length}");
-        Debug.Log($"{bone.name} Scale: {bone.lossyScale}");
-        Debug.Log($"{bone.name} -> {child.name} Length: {length}");
+        // Debug.Log($"{bone.name} -> {child.name} Length: {length}");
+        // Debug.Log($"{bone.name} Scale: {bone.lossyScale}");
+        // Debug.Log($"{bone.name} -> {child.name} Length: {length}");
 
         CapsuleCollider capsuleCollider = GetOrAdd<CapsuleCollider>(bone.gameObject);
 

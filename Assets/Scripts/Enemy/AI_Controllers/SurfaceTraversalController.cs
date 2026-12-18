@@ -125,7 +125,7 @@ public class SurfaceTraversalController
         {
             case Goal.ReachPlayer:
             case Goal.ResolveProjectionCollapse:
-                Debug.Log("TRYINGGGGGGGGGG");
+                // Debug.Log("TRYINGGGGGGGGGG");
 
                 if (IsAtTop())
                 {
@@ -203,7 +203,7 @@ public class SurfaceTraversalController
                 break;
 
             default:
-                Debug.Log("Default FallBack");
+                // Debug.Log("Default FallBack");
                 break;
         }
     }
@@ -259,7 +259,7 @@ public class SurfaceTraversalController
 
     private void ExecuteFallBackRoute()
     {
-        Debug.Log("Fallback Route.");
+        // Debug.Log("Fallback Route.");
 
         overrideGoal = UnityEngine.Random.value < 0.5f ? Goal.Top : Goal.Bottom;
 
@@ -279,7 +279,7 @@ public class SurfaceTraversalController
 
         if (HasTimedOut())
         {
-            Debug.Log("ReachPlayer timed Out No progress was made ");
+            // Debug.Log("ReachPlayer timed Out No progress was made ");
             ExecuteFallBackRoute();
             progressTimer = 0f;
             return;
@@ -287,21 +287,21 @@ public class SurfaceTraversalController
 
         if (HasReachedPlayer() && !brain.IsInState(brain.AttackState))
         {
-            Debug.Log("Near Player!!");
+            // Debug.Log("Near Player!!");
             brain.SwitchState(brain.AttackState);
             return;
         }
 
         if (SurfaceTraversal_IsMovingAwayFromPlayer())
         {
-            Debug.Log("Wrong Route" + increasingDistanceChecks);
+            // Debug.Log("Wrong Route" + increasingDistanceChecks);
             ExecuteFallBackRoute();
             return;
         }
 
         if (SurfaceTraversal_HasMadeNoProgress())
         {
-            Debug.Log("No Progress" + stagnantChecks);
+            // Debug.Log("No Progress" + stagnantChecks);
             ExecuteFallBackRoute();
             return;
         }
@@ -341,12 +341,12 @@ public class SurfaceTraversalController
         {
             stagnantChecks = 0;
             increasingDistanceChecks = 0;
-            Debug.Log("Progressing towards the player.");
+            // Debug.Log("Progressing towards the player.");
         }
         else
         {
             stagnantChecks++;
-            Debug.Log("No significant progress. Stagnant checks: " + stagnantChecks);
+            // Debug.Log("No significant progress. Stagnant checks: " + stagnantChecks);
         }
 
         if (currentDistance > previousDistanceToPlayer)
@@ -365,18 +365,18 @@ public class SurfaceTraversalController
     {
         if (enemyMovement.IsCurrentMovementSurface(EnemyMovement.MovementSurface.Ceiling))
         {
-            Debug.Log("Not using Collapse resolver on ceiling");
+            // Debug.Log("Not using Collapse resolver on ceiling");
             return;
         }
 
-        Debug.Log("Projection direction Collapsed.");
+        // Debug.Log("Projection direction Collapsed.");
 
         continuationDirection = enemyMovement.GetContinuationDirection(
             brain.PlayerMovement.GetLastPlayerMovementDirection());
 
         overrideGoal = Goal.ResolveProjectionCollapse;
 
-        Debug.Log("received crawl intent :: " + continuationDirection);
+        // Debug.Log("received crawl intent :: " + continuationDirection);
     }
 
     private void ExecuteNormalPursuit(Vector3 surfaceDirection)
@@ -747,7 +747,7 @@ public class SurfaceTraversalController
                 return false;
 
             default:
-                Debug.Log(":Check your HasReachedGoal() Function. ERROR");
+                // Debug.Log(":Check your HasReachedGoal() Function. ERROR");
                 return false;
         }
     }

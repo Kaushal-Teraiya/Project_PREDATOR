@@ -55,7 +55,7 @@ public class MeshExtractor : MonoBehaviour
     [ContextMenu("Extract Limb")]
     public void ExtractLimb()
     {
-        Debug.Log("EXTRACT CALLED");
+        // Debug.Log("EXTRACT CALLED");
 
         Mesh sourceMesh = originalSkinnedMeshRenderer.sharedMesh;
         CacheMeshData();
@@ -100,24 +100,24 @@ public class MeshExtractor : MonoBehaviour
 
         clonedRoot = cloner.CloneDismemberedBoneHeirarchy(currentBoneToDismember, out DismemberedBones);
 
-        Debug.Log($"Detached Bones: {DismemberedBones.Length}");
+        // Debug.Log($"Detached Bones: {DismemberedBones.Length}");
 
         foreach (Transform bone in DismemberedBones)
         {
-            Debug.Log(bone.name);
+            // Debug.Log(bone.name);
         }
 
-        Debug.Log("========== MESH DEBUG ==========");
+        // Debug.Log("========== MESH DEBUG ==========");
 
-        Debug.Log($"Mesh Bounds Size: {sourceMesh.bounds.size}");
-        Debug.Log($"Mesh Bounds Extents: {sourceMesh.bounds.extents}");
-        Debug.Log($"Vertex Count: {sourceMesh.vertexCount}");
+        // Debug.Log($"Mesh Bounds Size: {sourceMesh.bounds.size}");
+        // Debug.Log($"Mesh Bounds Extents: {sourceMesh.bounds.extents}");
+        // Debug.Log($"Vertex Count: {sourceMesh.vertexCount}");
 
-        Debug.Log("================================");
+        // Debug.Log("================================");
 
-        Debug.Log($"BindPoses: {sourceMesh.bindposes.Length}");
-        Debug.Log($"Bones: {originalSkinnedMeshRenderer.bones.Length}");
-        Debug.Log($"BoneWeights: {sourceMesh.boneWeights.Length}");
+        // Debug.Log($"BindPoses: {sourceMesh.bindposes.Length}");
+        // Debug.Log($"Bones: {originalSkinnedMeshRenderer.bones.Length}");
+        // Debug.Log($"BoneWeights: {sourceMesh.boneWeights.Length}");
         dismemberedBoneIndices.UnionWith(GetDismemberedLimbBoneIndices());
         //HashSet<int> dismemberedBoneIndices = new(GetDismemberedLimbBoneIndices());//collect each bone index from dismembered limb 
         //Dictionary<int, int> boneRemap = new(); // to remap the dismembered limb bones starting from 0 , 1 ,2 ....
@@ -137,11 +137,11 @@ public class MeshExtractor : MonoBehaviour
             */
         }
 
-        Debug.Log("===== DISCOVERED BONES =====");
+        // Debug.Log("===== DISCOVERED BONES =====");
 
         foreach (int index in dismemberedBoneIndices)
         {
-            Debug.Log($"{index} : {originalSkinnedMeshRenderer.bones[index].name}");
+            // Debug.Log($"{index} : {originalSkinnedMeshRenderer.bones[index].name}");
         }
 
         BoneWeight[] boneWeights = cachedBoneWeights;
@@ -218,7 +218,7 @@ public class MeshExtractor : MonoBehaviour
 
         foreach (int bone in usedBones)
         {
-            Debug.Log($"Bone Index: {bone}");
+            // Debug.Log($"Bone Index: {bone}");
         }
 
         Mesh extractedMesh = new Mesh();
@@ -251,7 +251,7 @@ public class MeshExtractor : MonoBehaviour
 
         for (int i = 0; i < DismemberedBones.Length; i++)
         {
-            Debug.Log($"{DismemberedBones[i].name} : " + DismemberedBones[i].position);
+            // Debug.Log($"{DismemberedBones[i].name} : " + DismemberedBones[i].position);
         }
 
         SpawnExtractedMesh(extractedMesh);
@@ -263,8 +263,8 @@ public class MeshExtractor : MonoBehaviour
         {
             meshHider.HideLimb(currentBoneToDismember);
         }
-        Debug.Log($"Extracted Vertices: {newVertices.Count}");
-        Debug.Log($"Extracted Triangles: {newTriangleVertices.Count / 3}");
+        // Debug.Log($"Extracted Vertices: {newVertices.Count}");
+        // Debug.Log($"Extracted Triangles: {newTriangleVertices.Count / 3}");
 
 
         int GetOrCreateVertex(int originalIndex)
@@ -316,7 +316,7 @@ public class MeshExtractor : MonoBehaviour
 
     public void DismemberBone(string boneName)
     {
-        Debug.Log("Incoming bone: " + boneName);
+        // Debug.Log("Incoming bone: " + boneName);
         DismemberBoneNamee = boneName;
         ExtractLimb();
     }
@@ -324,7 +324,7 @@ public class MeshExtractor : MonoBehaviour
     private void MarkSeveredHierarchy(Transform bone)
     {
         SeveredBoneRegistry.dismemberedBones.Add(bone);
-        Debug.Log($"Marked Severed: {bone.name}");
+        // Debug.Log($"Marked Severed: {bone.name}");
 
         foreach (Transform child in bone)
         {
@@ -337,18 +337,18 @@ public class MeshExtractor : MonoBehaviour
         GameObject dismemberedLimb = new GameObject(DismemberBoneNamee + "_Dismembered");
 
 
-        Debug.Log($"Zombie Transform Scale: {transform.localScale}");
-        Debug.Log($"Zombie Lossy Scale: {transform.lossyScale}");
+        // Debug.Log($"Zombie Transform Scale: {transform.localScale}");
+        // Debug.Log($"Zombie Lossy Scale: {transform.lossyScale}");
 
-        Debug.Log($"SMR Transform Scale: {originalSkinnedMeshRenderer.transform.localScale}");
-        Debug.Log($"SMR Lossy Scale: {originalSkinnedMeshRenderer.transform.lossyScale}");
+        // Debug.Log($"SMR Transform Scale: {originalSkinnedMeshRenderer.transform.localScale}");
+        // Debug.Log($"SMR Lossy Scale: {originalSkinnedMeshRenderer.transform.lossyScale}");
 
-        Debug.Log($"New Object Scale Before: {dismemberedLimb.transform.localScale}");
+        // Debug.Log($"New Object Scale Before: {dismemberedLimb.transform.localScale}");
 
 
         dismemberedLimb.transform.position = transform.position + transform.right * 2f;
         dismemberedLimb.transform.localScale = transform.lossyScale;
-        Debug.Log($"New Object Scale After: {dismemberedLimb.transform.localScale}");
+        // Debug.Log($"New Object Scale After: {dismemberedLimb.transform.localScale}");
 
 
         SkinnedMeshRenderer newSkinnedMeshRenderer = dismemberedLimb.AddComponent<SkinnedMeshRenderer>();
@@ -371,7 +371,7 @@ public class MeshExtractor : MonoBehaviour
             }
             else
             {
-                Debug.Log($"{i} -> {DismemberedBones[i].name}");
+                // Debug.Log($"{i} -> {DismemberedBones[i].name}");
             }
         }
 
@@ -444,7 +444,7 @@ public class MeshExtractor : MonoBehaviour
         if (isNotSameBone && isDismembered)
         {
             //Skip adding index into the result so colliders and rigidbodies are not generated for these bones :)
-            Debug.Log($"Skipping severed branch: {currentBoneToProcess.name}");
+            // Debug.Log($"Skipping severed branch: {currentBoneToProcess.name}");
             return;
         }
 

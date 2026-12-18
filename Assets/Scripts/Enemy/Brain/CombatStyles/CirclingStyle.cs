@@ -15,7 +15,7 @@ public class CirclingStyle : ICombatStyle
     }
     public void Enter()
     {
-        Debug.Log("Circling state entered");
+        // Debug.Log("Circling state entered");
 
         brain.EnemyMovement.SetMovementMode(
             EnemyMovement.MovementMode.Chase);
@@ -31,18 +31,18 @@ public class CirclingStyle : ICombatStyle
 
     public void ExecuteOneShotDecesion()
     {
-        Debug.Log("[CirclingStyle] One Shot Executed.");
+        // Debug.Log("[CirclingStyle] One Shot Executed.");
     }
 
     public void HandleAttackEnd()
     {
-        Debug.Log("[CirclingStyle] Handling Attack End");
+        // Debug.Log("[CirclingStyle] Handling Attack End");
         brain.SwitchState(brain.CombatState);
     }
 
     public void Exit()
     {
-        Debug.Log("Exited Circling Style");
+        // Debug.Log("Exited Circling Style");
     }
 
     public void Tick()

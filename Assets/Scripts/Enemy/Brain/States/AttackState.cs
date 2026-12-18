@@ -12,7 +12,7 @@ public class AttackState : IEnemyState
     }
     public void OnEnter()
     {
-        Debug.Log("ATTACK ENTER");
+        // Debug.Log("ATTACK ENTER");
         var Enemy = brain.EnemyMovement;
         brain.SetAttackRegisterDistance(brain.CurrentAttackProfile);
         //brain.CurrentCombatStyle.Enter();
@@ -29,7 +29,7 @@ public class AttackState : IEnemyState
         Enemy.DisableProximity();
         if (brain.CurrentAttackProfile == null)
         {
-            Debug.Log("[AttackState] CURRENT ATTACK PROFILE IS NULL");
+            // Debug.Log("[AttackState] CURRENT ATTACK PROFILE IS NULL");
         }
 
         SetupAnimation();
@@ -115,7 +115,7 @@ public class AttackState : IEnemyState
         var clips = brain.CurrentAttackProfile.attackAnimations;
         if (clips.Count == 0)
         {
-            Debug.Log("[AttackState]NO CLIPS FOUND!");
+            // Debug.Log("[AttackState]NO CLIPS FOUND!");
         }
         currentAnimationClip = clips[Random.Range(0, clips.Count)];
         brain.OverrideAttackAnimation(currentAnimationClip);

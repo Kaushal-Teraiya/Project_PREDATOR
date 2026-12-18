@@ -61,6 +61,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         playerMovement.DisableMovement();
         playerLook.DisableLook();
         playerCombat.DisableCombat();
-        Debug.Log("[PlayerHealth] player is Dead.");
+        // Debug.Log("[PlayerHealth] player is Dead.");
     }
 }

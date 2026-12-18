@@ -145,12 +145,12 @@ public class SurfaceTraversalMovement : IMovementLogic
 
             if (!CanTransitionTo(targetSurface))
             {
-                Debug.Log($"Transition blocked : {targetSurface}");
+                // Debug.Log($"Transition blocked : {targetSurface}");
                 return;
             }
 
             float dotProduct = Vector3.Dot(currentSurface.surfaceHitNormal, hit.normal);
-            Debug.Log($"DOT : {dotProduct}");
+            // Debug.Log($"DOT : {dotProduct}");
 
             if (dotProduct < owner.SurfaceTransitionThreshold)
             {
@@ -163,11 +163,11 @@ public class SurfaceTraversalMovement : IMovementLogic
                 newSurface.hitCollider = hit.collider;
                 newSurface.surfaceTag = hit.collider.tag;
 
-                Debug.Log("reached Probe function");
+                // Debug.Log("reached Probe function");
                 SetDetectedGeometry(DetermineMovementSurface(hit));
 
                 ComputeSurfaceAlignment(newSurface);
-                Debug.Log("THIS SHIT IS CAUSING THE ISSUE");
+                // Debug.Log("THIS SHIT IS CAUSING THE ISSUE");
                 isChangingSurface = false;
                 PickNewCrawlTarget(owner.NumberOfAttempts, SurfaceCrawlAbility.roamDistance);
                 owner.InvokeAfter(owner.UnlockAfterTime, UnlockTransition);
@@ -444,8 +444,8 @@ public class SurfaceTraversalMovement : IMovementLogic
     {
         float leftDot = Vector3.Dot(toPlayer.normalized, GetSurfaceLeftDirection());
         float rightDot = Vector3.Dot(toPlayer.normalized, GetSurfaceRightDirection());
-        Debug.Log($"LeftDot : {leftDot}");
-        Debug.Log($"RightDot : {rightDot}");
+        // Debug.Log($"LeftDot : {leftDot}");
+        // Debug.Log($"RightDot : {rightDot}");
         return leftDot > rightDot ? EnemyMovement.CrawlIntent.SurfaceLeft : EnemyMovement.CrawlIntent.SurfaceRight;
     }
 
@@ -473,7 +473,7 @@ public class SurfaceTraversalMovement : IMovementLogic
 
         if (forward.sqrMagnitude < 0.001f)
         {
-            Debug.Log("FALLBACKKKKKKKKKKKKKKKKKKKEIE");
+            // Debug.Log("FALLBACKKKKKKKKKKKKKKKKKKKEIE");
             forward = Vector3.ProjectOnPlane(Vector3.down, normal).normalized;
         }
 
@@ -585,9 +585,9 @@ public class SurfaceTraversalMovement : IMovementLogic
 
         crawlTargetSphere = owner.SphereCenter.position + randomSurfaceDirection * sphereRadius;
 
-        Debug.Log("SphereCenter: " + owner.SphereCenter.position);
-        Debug.Log("SphereRadius: " + sphereRadius);
-        Debug.Log("Target: " + crawlTargetSphere);
+        // Debug.Log("SphereCenter: " + owner.SphereCenter.position);
+        // Debug.Log("SphereRadius: " + sphereRadius);
+        // Debug.Log("Target: " + crawlTargetSphere);
     }
 
     #endregion

@@ -56,7 +56,7 @@ public class ChaseState : IEnemyState
         }
         else if (brain.WasRecentlyChasing() && !brain.CheckVisibilityResult(VisionSensor.visibilityResult.None))//visibility is not none => was the second condition
         {
-            Debug.Log("[ChaseState] Both conditions true");
+            // Debug.Log("[ChaseState] Both conditions true");
             Enemy.MoveTo(brain.chaseTargetPosition);
             Enemy.ClearRotationIntent();
         }

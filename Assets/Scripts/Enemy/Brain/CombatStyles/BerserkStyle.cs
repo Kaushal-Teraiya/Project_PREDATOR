@@ -10,15 +10,15 @@ public class BerserkStyle : ICombatStyle
     }
     public void Enter()
     {
-        Debug.Log("[Berserk Style ENTER]");
+        // Debug.Log("[Berserk Style ENTER]");
 
         // brain.SetAttackRegisterDistance(brain.CloseAttackAsset);
     }
 
     public void ExecuteOneShotDecesion()
     {
-        Debug.Log("[Berserk Style OneShot]");
-        Debug.Log("Berserk style");
+        // Debug.Log("[Berserk Style OneShot]");
+        // Debug.Log("Berserk style");
         //brain.SelectCloseOrMidBand();
         float distance = Vector3.Distance(brain.transform.position, brain.player.transform.position);
         if (distance <= brain.AttackRegisterDistance)
@@ -33,7 +33,7 @@ public class BerserkStyle : ICombatStyle
 
     public void HandleAttackEnd()
     {
-        Debug.Log("Berserk style");
+        // Debug.Log("Berserk style");
         brain.SelectCloseOrMidBand();
         float distance = Vector3.Distance(brain.transform.position, brain.player.transform.position);
         if (distance <= brain.AttackRegisterDistance)
@@ -48,12 +48,12 @@ public class BerserkStyle : ICombatStyle
 
     public void Exit()
     {
-        Debug.Log("[Berserk Style EXIT]");
+        // Debug.Log("[Berserk Style EXIT]");
     }
 
     public void Tick()
     {
-        Debug.Log("[Berserk Style TICK]");
+        // Debug.Log("[Berserk Style TICK]");
     }
 
     public void PrepareInitialDecision()

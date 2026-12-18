@@ -47,7 +47,7 @@ public class BoneHierarchyCloner : MonoBehaviour
             if (childBone.GetComponent<Dismembered>() != null)
             {
                 //Dont collect index for already dismembered Bones so they dont get cloned at all
-                Debug.Log($"Skipping severed branch: {childBone.name}");
+                // Debug.Log($"Skipping severed branch: {childBone.name}");
                 continue;
             }
 

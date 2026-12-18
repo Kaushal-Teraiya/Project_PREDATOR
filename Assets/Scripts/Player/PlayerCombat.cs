@@ -31,12 +31,12 @@ public class PlayerCombat : MonoBehaviour
 
                 if (damageable != null && damageable != transform.GetComponentInParent<IDamageable>())
                 {
-                    Debug.Log("[PlayerCombat] Applying Damage to Enemies.");
+                    // Debug.Log("[PlayerCombat] Applying Damage to Enemies.");
                    // damageable.TakeDamage(damageAmount);
                 }
                 else
                 {
-                    Debug.Log("[playerCombat] damageable is NUll");
+                    // Debug.Log("[playerCombat] damageable is NUll");
                 }
             }
         }

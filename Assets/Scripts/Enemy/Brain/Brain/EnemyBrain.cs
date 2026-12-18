@@ -406,7 +406,7 @@ public class EnemyBrain : MonoBehaviour
 
         if (IsInState(chaseState) && HasVision() && _CombatController.IsInCombatBand() && !_CombatController.IsInCooldown() && dot > AttackDotThreshold)
         {
-            Debug.Log("[Chase] Entering Attack.");
+            // Debug.Log("[Chase] Entering Attack.");
             // Debug.Log("[EnemeyBrain] Dot for Attack is: " + dot);
             enemyMovement.RotationIntent(EnemyMovement.RotationPriority.State, player.transform.position);
             //Enemy.RequestAnimation(new AnimationIntent(AnimationType.Attack, 50));
@@ -494,7 +494,7 @@ public class EnemyBrain : MonoBehaviour
 
         if (!isEndingChase && currentlyChasing)
         {
-            Debug.Log("[EnemyBrain] Trying to set chase end == true");
+            // Debug.Log("[EnemyBrain] Trying to set chase end == true");
             SetChaseEnd(true);
         }
 

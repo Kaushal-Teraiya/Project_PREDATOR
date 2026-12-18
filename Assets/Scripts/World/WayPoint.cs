@@ -28,7 +28,7 @@ public class WayPoint : MonoBehaviour
         }
 
         currentOccupant = requester;
-        Debug.Log("[WayPoint] wayPoint claimed by: " + requester.name);
+        // Debug.Log("[WayPoint] wayPoint claimed by: " + requester.name);
         return true;
     }
 
@@ -40,7 +40,7 @@ public class WayPoint : MonoBehaviour
         }
 
         currentOccupant = null;
-        Debug.Log("[WayPoint] wayPoint released by ." + requester.name);
+        // Debug.Log("[WayPoint] wayPoint released by ." + requester.name);
     }
 
     public bool IsFree()

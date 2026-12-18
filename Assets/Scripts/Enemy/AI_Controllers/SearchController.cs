@@ -77,7 +77,7 @@ public class SearchController
 
                 if (searchPoint == null)
                 {
-                    Debug.Log("null search point");
+                    // Debug.Log("null search point");
                     continue;
                 }
 

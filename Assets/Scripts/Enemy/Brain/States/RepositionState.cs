@@ -126,7 +126,7 @@ public class RepositionState : IEnemyState
         desiredPosition = brain.transform.position;
         lastTargetPosition = desiredPosition;
 
-        Debug.Log("[RepositionState] Leap ended - selecting new reposition target.");
+        // Debug.Log("[RepositionState] Leap ended - selecting new reposition target.");
     }
 
     private void SetFoundValidPosition(bool _found)

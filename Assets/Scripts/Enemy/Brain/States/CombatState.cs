@@ -9,7 +9,7 @@ public class CombatState : IEnemyState
     }
     public void OnEnter()
     {
-        Debug.Log("Combat ENTER");
+        // Debug.Log("Combat ENTER");
         brain.CurrentCombatStyle.Enter();
         brain.CurrentCombatStyle.ExecuteOneShotDecesion();
     }

@@ -39,7 +39,7 @@ public class WanderState : IEnemyState
 
         if (!isWaiting && currentTarget != null && currentTarget.IsClaimedByOther(brain))
         {
-            Debug.Log($"{brain.name} abandoned {currentTarget.name}");
+            // Debug.Log($"{brain.name} abandoned {currentTarget.name}");
             currentTarget = null;
             return;
         }
@@ -75,7 +75,7 @@ public class WanderState : IEnemyState
                 isWaiting = true;
                 waitTimer = 0f;
                 waitDuration = Random.Range(1f, 2f);
-                Debug.Log($"{brain.name} claimed {currentTarget.name}");
+                // Debug.Log($"{brain.name} claimed {currentTarget.name}");
             }
             else
             {
@@ -109,7 +109,7 @@ public class WanderState : IEnemyState
 
         if (wayPointList.Count == 0)
         {
-            Debug.Log($"{brain.name} found NO free waypoints.");
+            // Debug.Log($"{brain.name} found NO free waypoints.");
             brain.SwitchState(brain.IdleState);
             return;
         }
