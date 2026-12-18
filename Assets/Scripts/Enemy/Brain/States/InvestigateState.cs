@@ -1,6 +1,10 @@
 
 using UnityEngine;
 
+/// <summary>
+/// Enemy walks to a point (areaCenter) set beforehand by SetAreaCenter_AreaRadius, facing its movement direction.
+/// Sets hasReachedDestination once within areaRadius; EnemyBrain checks that flag and switches to SearchState.
+/// </summary>
 public class InvestigateState : IEnemyState
 {
     private EnemyBrain brain;
@@ -8,6 +12,9 @@ public class InvestigateState : IEnemyState
     private Vector3 areaCenter;
     private float areaRadius;
 
+    /// <summary>
+    /// Stores the point to walk to and how close counts as arrived. Called by EnemyBrain before it switches into this state.
+    /// </summary>
     public void SetAreaCenter_AreaRadius(Vector3 _areaCenter, float _areaRadius)
     {
         areaCenter = _areaCenter;
@@ -27,6 +34,10 @@ public class InvestigateState : IEnemyState
         brain.EnemyMovement.RotationIntent(EnemyMovement.RotationPriority.State, areaCenter);
     }
 
+    /// <summary>
+    /// Moves towards areaCenter with MoveTo, rotates to face the movement direction, requests the Walk animation,
+    /// and sets hasReachedDestination when within areaRadius of areaCenter.
+    /// </summary>
     public void Tick()
     {
         var Enemy = brain.EnemyMovement;

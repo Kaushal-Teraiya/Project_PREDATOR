@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// Plain C# class owned by EnemyBrain that wraps the SoundSensor and VisionSensor.
+/// Tracks the last stimulus (sound or peripheral glimpse), the last confirmed sighting, the vision result and a snapshot position for investigation. The brain reads these each frame.
+/// </summary>
 public class PerceptionController
 {
     private readonly EnemyBrain brain;
@@ -21,12 +25,20 @@ public class PerceptionController
         this.visionSensor = visionSensor;
     }
 
+    /// <summary>
+    /// Subscribes to SoundSensor.OnSoundHeard and VisionSensor.OnPeripheralGlimpse so stimuli are recorded.
+    /// </summary>
     public void Initialize()
     {
         soundSensor.OnSoundHeard += HandleSoundStimulus;
         visionSensor.OnPeripheralGlimpse += HandlePeripheralStimulus;
     }
 
+    /// <summary>
+    /// Called by EnemyBrain each frame. Reads the VisionSensor result, stores the last confirmed position/time when the player is seen in the centre of vision,
+    /// and takes one SnapshotPosition when visibility goes from None to Investigate.
+    /// Also adds a Proximity rotation intent toward the player when the player is within ProximityRadius, not visible, not blocked, and the enemy is not in AttackState.
+    /// </summary>
     public void Tick()
     {
         if (visionSensor != null)
@@ -70,6 +82,9 @@ public class PerceptionController
         return visionSensor.HasLineOfSight;
     }
 
+    /// <summary>
+    /// True when the vision sensor's AngleFactor is above 0.5, meaning the player is near the centre of the view cone.
+    /// </summary>
     public bool IsCenterVision()
     {
         return visionSensor.AngleFactor > 0.5f;
@@ -80,17 +95,26 @@ public class PerceptionController
         return visionSensor != null && visionSensor.VisibilityResult == expectedResult;
     }
 
+    /// <summary>
+    /// True if the player was last confirmed seen within the brain's VisionGraceDuration.
+    /// </summary>
     public bool WasRecentlyChasing()
     {
         return Time.time - LastConfirmedSeenTime <= brain.VisionGraceDuration;
     }
 
+    /// <summary>
+    /// Resets LastStimulusPosition and clears the sound sensor's remembered sound.
+    /// </summary>
     public void ClearStimulus()
     {
         LastStimulusPosition = Vector3.zero;
         soundSensor.ClearSound();
     }
 
+    /// <summary>
+    /// Disables both the vision and sound sensor components.
+    /// </summary>
     public void DisablePerception()
     {
         visionSensor.enabled = false;
@@ -103,6 +127,9 @@ public class PerceptionController
         LastStimulusTime = Time.time;
     }
 
+    /// <summary>
+    /// Records the glimpse as the last stimulus and asks EnemyMovement to turn toward it (RotationPriority.State).
+    /// </summary>
     private void HandlePeripheralStimulus(Vector3 position)
     {
         LastStimulusPosition = position;

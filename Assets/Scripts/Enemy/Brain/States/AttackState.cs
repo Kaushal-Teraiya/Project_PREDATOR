@@ -1,6 +1,11 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Enemy performs one attack. OnEnter stops movement, faces the player, picks a random clip from brain.CurrentAttackProfile.attackAnimations,
+/// starts a leap if the profile uses one (or if not on the Ground surface), and requests the Attack animation. Tick keeps requesting it.
+/// Animation events call HandleAttackHit (damage) and HandleAttackEnd (finish).
+/// </summary>
 public class AttackState : IEnemyState
 {
     private EnemyBrain brain;
@@ -65,6 +70,10 @@ public class AttackState : IEnemyState
         brain.EnemyMovement.Animator_SetBool("canExitAttack", true);
     }
 
+    /// <summary>
+    /// Called at the hit moment of the attack animation. If the player is within brain.AttackRegisterDistance and has an IDamageable,
+    /// calls TakeDamage with a HitResult and brain.AttackDamage.
+    /// </summary>
     public void HandleAttackHit()
     {
         if (TargetInRange(brain.player))
@@ -87,6 +96,9 @@ public class AttackState : IEnemyState
         }
     }
 
+    /// <summary>
+    /// Called when the attack animation finishes. Calls brain.NotifyAttackEnded, then brain.CurrentCombatStyle.HandleAttackEnd, which decides what happens next.
+    /// </summary>
     public void HandleAttackEnd()
     {
         brain.NotifyAttackEnded();
@@ -131,6 +143,10 @@ public class AttackState : IEnemyState
         return distance <= brain.AttackRegisterDistance;
     }
 
+    /// <summary>
+    /// Leap for ground attacks: predicts the player's position after leapDelay + leapDuration using brain.PredictPlayerPosition,
+    /// snaps the landing point to the NavMesh and calls EnemyMovement.StartLeap with the profile's delay, duration and arc height.
+    /// </summary>
     private void GroundLeapAttack()
     {
         var predictionTime = brain.CurrentAttackProfile.leapDelay + brain.CurrentAttackProfile.leapDuration;
@@ -148,6 +164,9 @@ public class AttackState : IEnemyState
         brain.EnemyMovement.StartLeap(targetPosition, brain.CurrentAttackProfile.leapDelay, brain.CurrentAttackProfile.leapDuration, brain.CurrentAttackProfile.leapArcHeight);
     }
 
+    /// <summary>
+    /// Leap used when the enemy is not on the Ground surface: lands about 3 units short of the player (snapped to the NavMesh) via EnemyMovement.StartLeap.
+    /// </summary>
     private void SurfaceLeapAttack()
     {
         Vector3 direction = (brain.player.transform.position - brain.transform.position).normalized;

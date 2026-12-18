@@ -2,6 +2,10 @@ using System;
 // using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Enemy hearing. Registers with SoundSystem while enabled and remembers the most recent sound it heard
+/// (position, radius, time, value). Raises OnSoundHeard when a sound is accepted.
+/// </summary>
 public class SoundSensor : MonoBehaviour
 {
     [Header("Hearing")]
@@ -17,6 +21,12 @@ public class SoundSensor : MonoBehaviour
     [SerializeField] private float minSoundInterval = 0.2f;
     public event Action<Vector3> OnSoundHeard;
 
+    /// <summary>
+    /// Called by SoundSystem.Emit for every sound. Ignores it if the previous sound was heard less than minSoundInterval ago,
+    /// or if the distance to the source is greater than soundEvent.radius * hearingMultiplier.
+    /// Otherwise stores LastHeardRadius, and if soundEvent.value is at least the strongest value heard since the last ClearSound,
+    /// stores its value, position (y set to this enemy's height), time, sets HasHeardSound and fires OnSoundHeard.
+    /// </summary>
     public void ProcessSound(SoundEvent soundEvent)
     {
         if (Time.time - LastHeardTime < minSoundInterval)
@@ -53,6 +63,9 @@ public class SoundSensor : MonoBehaviour
         return HasHeardSound;
     }
 
+    /// <summary>
+    /// Forgets the remembered sound: resets HasHeardSound, the stored values, position, radius and time so a new sound of any strength can be accepted.
+    /// </summary>
     public void ClearSound()
     {
         HasHeardSound = false;

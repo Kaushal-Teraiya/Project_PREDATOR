@@ -1,6 +1,10 @@
 using UnityEngine;
 // using UnityEngine.AI;
 
+/// <summary>
+/// Enemy runs after the player. OnEnter sets Chase movement mode, marks the brain as chasing, turns player avoidance off and calls brain.InitializeChase;
+/// if brain.shouldPauseOnChaseStart it first waits 2 seconds facing the player.
+/// </summary>
 public class ChaseState : IEnemyState
 {
     private EnemyBrain brain;
@@ -32,6 +36,11 @@ public class ChaseState : IEnemyState
         brain.InitializeChase();
         //enemy speed change intent will be set here and movement mode emum will set the speeds inside the enemyMovement 
     }
+    /// <summary>
+    /// After the pause, moves to brain.pursuitBehaviour.GetPursuitTarget while vision says Chase; if the player was recently seen but not fully lost,
+    /// moves to brain.chaseTargetPosition (last known position); if brain.isEndingChase, goes there and calls brain.EndChase on arrival (which leads to InvestigateState).
+    /// EnemyBrain switches to CombatState from here when conditions for attacking are met.
+    /// </summary>
     public void Tick()
     {
         var Enemy = brain.EnemyMovement;
@@ -74,6 +83,9 @@ public class ChaseState : IEnemyState
         Enemy.RequestAnimation(new AnimationIntent(AnimationType.Run, 40));
     }
 
+    /// <summary>
+    /// Clears the chasing flag and turns player avoidance back on.
+    /// </summary>
     public void OnExit()
     {
         brain.SetCurrentlyChasing(false);

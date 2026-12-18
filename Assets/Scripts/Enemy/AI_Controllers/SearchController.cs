@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Plain C# class owned by EnemyBrain that manages the search phase: collects SearchPoints near the investigation centre, picks a random subset and steps through them.
+/// Also stops an enemy from re-claiming a point that was released a moment ago.
+/// </summary>
 public class SearchController
 {
     private readonly EnemyBrain brain;
@@ -22,6 +26,10 @@ public class SearchController
         this.brain = brain;
     }
 
+    /// <summary>
+    /// Builds the list of points to search. Finds SearchPoints in the investigation radius, shuffles them and keeps a share of them (SearchPointFactorPercent, clamped to 2-8 and to the number available), then calls GenerateSlots on each.
+    /// After a chase (brain.PostChase) it drops points behind the InvestigationForward direction. Resets the index to 0.
+    /// </summary>
     public void InitializeSearch()
     {
         CollectNearbySearchPoints();
@@ -59,6 +67,9 @@ public class SearchController
         currentSearchIndex = 0;
     }
 
+    /// <summary>
+    /// Clears both lists, then uses Physics.OverlapSphere on the brain's SearchPointLayer around CurrentInvestigationCenter to gather SearchPoint components.
+    /// </summary>
     private void CollectNearbySearchPoints()
     {
         selectedSearchPoints.Clear();
@@ -86,6 +97,9 @@ public class SearchController
         }
     }
 
+    /// <summary>
+    /// Returns the selected point at the current index, or null when the search is finished.
+    /// </summary>
     public SearchPoint GetCurrentSearchPoint()
     {
         if (currentSearchIndex >= 0 && currentSearchIndex < selectedSearchPoints.Count)
@@ -110,12 +124,18 @@ public class SearchController
         }
     }
 
+    /// <summary>
+    /// Remembers which point was just released and when, so CanClaim can block immediate re-claiming of it.
+    /// </summary>
     public void NotifySearchPointReleased(SearchPoint point)
     {
         lastReleasedPoint = point;
         lastReleaseTime = Time.time;
     }
 
+    /// <summary>
+    /// Returns false if the point is the last released one and less than 0.3 seconds have passed; otherwise true.
+    /// </summary>
     public bool CanClaim(SearchPoint point)
     {
         if (point == lastReleasedPoint && Time.time - lastReleaseTime < 0.3f)

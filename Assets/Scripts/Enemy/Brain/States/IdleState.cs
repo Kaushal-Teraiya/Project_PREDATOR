@@ -1,4 +1,8 @@
 using UnityEngine;
+/// <summary>
+/// Enemy stands still playing the Idle animation for a random 1.5 to 3.5 seconds, then switches to WanderState.
+/// Other brain logic (stimulus, vision) can interrupt it earlier.
+/// </summary>
 public class IdleState : IEnemyState
 {
     private EnemyBrain brain;

@@ -29,6 +29,11 @@ public class GroundMovement : IMovementLogic
         this.avoidance = avoidance;
     }
 
+    /// <summary>
+    /// Moves along the NavMesh path to the destination. Recovers onto the NavMesh if off it, repaths every
+    /// owner.RepathInterval, follows path corners, uses AvoidanceSteering's override direction when present,
+    /// moves the transform by owner.CurrentSpeed and snaps it back onto the NavMesh. Stores LastMovementDir.
+    /// </summary>
     public void MoveTo(Vector3 destination)
     {
         Debug.DrawRay(transform.position, transform.forward * 2f, Color.red);
@@ -118,6 +123,11 @@ public class GroundMovement : IMovementLogic
         Debug.DrawRay(transform.position, movementDir * 2f, Color.cyan);
     }
 
+    /// <summary>
+    /// Ground rotation. While avoiding it turns toward LastMovementDir. Otherwise, if EnemyMovement has a rotation
+    /// intent it turns toward that target (RotateTowardsIntent). With no intent it turns toward LastMovementDir
+    /// and clears the intent. Also updates the TurnAmount animator value.
+    /// </summary>
     public void Rotate()
     {
         Quaternion beforeRotation = transform.rotation;
@@ -154,6 +164,9 @@ public class GroundMovement : IMovementLogic
         owner.ClearRotationIntent();
     }
 
+    /// <summary>
+    /// Rotates toward owner.CurrentRotationTargetPosition at owner.RotationSpeed, if rotation is allowed and an intent exists.
+    /// </summary>
     private bool RotateTowardsIntent()
     {
         if (!owner.CanRotate)
@@ -181,6 +194,9 @@ public class GroundMovement : IMovementLogic
         return false;
     }
 
+    /// <summary>
+    /// Sets the animator's TurnAmount (via owner.Animator_SetFloat) from the angle turned this frame, normalised to -1..1 over 45 degrees.
+    /// </summary>
     private void UpdateRotationAnimation(Quaternion previousRotation)
     {
         float angleDelta = Quaternion.Angle(previousRotation, transform.rotation);
@@ -195,6 +211,9 @@ public class GroundMovement : IMovementLogic
         owner.Animator_SetFloat("TurnAmount", normalizedTurn);
     }
 
+    /// <summary>
+    /// Samples the nearest NavMesh position within 10 units and warps the agent there. Used by MoveTo when the agent is off the NavMesh.
+    /// </summary>
     private bool TryRecoverToNavMesh()
     {
         NavMeshQueryFilter filter = new NavMeshQueryFilter
@@ -224,6 +243,9 @@ public class GroundMovement : IMovementLogic
         return agent.isOnNavMesh;
     }
 
+    /// <summary>
+    /// Snaps the target onto the NavMesh and checks that a complete path to it exists. Returns false if not.
+    /// </summary>
     private bool TryGetReachableGroundTarget(Vector3 target, out Vector3 reachableTarget)
     {
         reachableTarget = transform.position;
@@ -243,6 +265,9 @@ public class GroundMovement : IMovementLogic
         return true;
     }
 
+    /// <summary>
+    /// Clears the stored path corners and repath timer so the next MoveTo calculates a new path immediately.
+    /// </summary>
     public void InvalidatePath()
     {
         currentPath.ClearCorners();

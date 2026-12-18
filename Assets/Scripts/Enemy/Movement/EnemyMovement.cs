@@ -43,6 +43,9 @@ public class EnemyMovement : MonoBehaviour
 
     #region State Enums
 
+    /// <summary>
+    /// Behaviour mode set by other systems via SetMovementMode. ResolveSpeed maps it to the target enemySpeed.
+    /// </summary>
     public enum MovementMode
     {
         Idle,
@@ -54,6 +57,10 @@ public class EnemyMovement : MonoBehaviour
         Reaction
     }
 
+    /// <summary>
+    /// Surface the enemy is currently on or has detected. Ground uses GroundMovement; Wall, Ceiling and
+    /// GenericSurface use SurfaceTraversalMovement (see SetCurrentMovementSurface).
+    /// </summary>
     public enum MovementSurface
     {
         None,
@@ -63,6 +70,9 @@ public class EnemyMovement : MonoBehaviour
         GenericSurface
     }
 
+    /// <summary>
+    /// Priority of a rotation request passed to RotationIntent. A request lower than the current one is ignored.
+    /// </summary>
     public enum RotationPriority
     {
         None,
@@ -71,6 +81,10 @@ public class EnemyMovement : MonoBehaviour
         Vision
     }
 
+    /// <summary>
+    /// Stage of surface traversal, stored in SurfaceTraversalMovement. Mounting means aligning onto a new surface,
+    /// Traversing means crawling on it.
+    /// </summary>
     public enum TraversalPhase
     {
         None,
@@ -80,6 +94,10 @@ public class EnemyMovement : MonoBehaviour
         Leaping
     }
 
+    /// <summary>
+    /// Whether the current transition is toward a surface ahead (Inside) or around an edge (Outside).
+    /// Used by SurfaceTraversalMovement to choose the alignment vector.
+    /// </summary>
     public enum TraversalContext
     {
         None,
@@ -87,6 +105,9 @@ public class EnemyMovement : MonoBehaviour
         Outside
     }
 
+    /// <summary>
+    /// How SurfaceTraversalMovement picks the next crawl target direction on a surface: a set direction, random, or relative to the surface (up, down, left, right).
+    /// </summary>
     public enum CrawlIntent
     {
         None,
@@ -246,6 +267,10 @@ public class EnemyMovement : MonoBehaviour
         SetCurrentMovementSurface(MovementSurface.Ground);
     }
 
+    /// <summary>
+    /// While mounting a surface, only aligns to it. Otherwise ticks the edge timer, updates the surface normal and speed,
+    /// rotates, runs any active leap, and moves currentSpeed toward enemySpeed.
+    /// </summary>
     private void Update()
     {
         if (surfaceTraversalMovement.IsMounting())
@@ -268,6 +293,10 @@ public class EnemyMovement : MonoBehaviour
 
     #region Movement API
 
+    /// <summary>
+    /// Main movement call used by other systems. Forwards to the active IMovementLogic (ground or surface),
+    /// except while mounting a surface.
+    /// </summary>
     public void MoveTo(Vector3 destination)
     {
         if (IsCurrentTraversalPhase(TraversalPhase.Mounting))
@@ -276,6 +305,10 @@ public class EnemyMovement : MonoBehaviour
         currentMovementLogic.MoveTo(destination);
     }
 
+    /// <summary>
+    /// Rotates according to the current surface: Wall and Ceiling go to SurfaceTraversalMovement,
+    /// Ground goes to GroundMovement, GenericSurface does nothing. Skipped when canRotate is false.
+    /// </summary>
     public void Rotate()
     {
         if (!canRotate)
@@ -318,6 +351,10 @@ public class EnemyMovement : MonoBehaviour
         canRotate = allowRotate;
     }
 
+    /// <summary>
+    /// Requests that the enemy face a position. Only accepted if its priority is at least the current one;
+    /// GroundMovement.Rotate consumes it and ClearRotationIntent resets it.
+    /// </summary>
     public void RotationIntent(RotationPriority priority, Vector3 position)
     {
         if (priority < currentRotationPriority)
@@ -357,6 +394,9 @@ public class EnemyMovement : MonoBehaviour
 
     #region Speed & Mode
 
+    /// <summary>
+    /// Sets the target enemySpeed from currentMovementMode.
+    /// </summary>
     private void ResolveSpeed()
     {
         switch (currentMovementMode)
@@ -416,6 +456,9 @@ public class EnemyMovement : MonoBehaviour
 
     #region Surface Mounting & Transitions
 
+    /// <summary>
+    /// Starts mounting a surface. Forwards to SurfaceTraversalMovement.BeginSurfaceMount.
+    /// </summary>
     public void BeginSurfaceMount(SurfaceInfo surfaceInfo, SurfaceCrawlAbility surfaceCrawlAbility, Vector3 projectionVector)
     {
         surfaceTraversalMovement.BeginSurfaceMount(surfaceInfo, surfaceCrawlAbility, projectionVector);
@@ -455,6 +498,10 @@ public class EnemyMovement : MonoBehaviour
         currentAnimationIntent.priority = -1;
     }
 
+    /// <summary>
+    /// Submits an animation request. The highest priority one per frame is kept in currentAnimationIntent
+    /// (reset each Update by ResetAnimationIntent) and applied by ApplyAnimationIntent.
+    /// </summary>
     public void RequestAnimation(AnimationIntent intent)
     {
         if (intent.priority > currentAnimationIntent.priority)
@@ -463,6 +510,10 @@ public class EnemyMovement : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Translates currentAnimationIntent into Animator parameters (Speed, triggers, IsDead).
+    /// Does nothing if the animation type is unchanged from the last one applied.
+    /// </summary>
     public void ApplyAnimationIntent()
     {
         if (currentAnimationIntent.animationType == lastAppliedAnimationIntent.animationType) return;
@@ -510,6 +561,10 @@ public class EnemyMovement : MonoBehaviour
     #endregion Animation Control System
 
     #region Leap
+    /// <summary>
+    /// Begins a scripted leap to targetPosition: disables proximity avoidance and sets up the delay, arc timing and height.
+    /// ExecuteLeap then moves the enemy along the arc each Update.
+    /// </summary>
     public void StartLeap(Vector3 targetPosition, float delayDuration, float arcDuration, float arcHeight, Quaternion? targetRotation = null)
     {
 
@@ -529,6 +584,10 @@ public class EnemyMovement : MonoBehaviour
         RotationIntent(RotationPriority.State, targetPosition);
     }
 
+    /// <summary>
+    /// Runs the leap: waits out the delay, then moves along a parabolic arc (optionally blending rotation).
+    /// On landing it sets the surface to Ground, re-enables the NavMeshAgent, warps to the NavMesh and fires OnLeapEnded.
+    /// </summary>
     private void ExecuteLeap()
     {
         if (!isLeaping) return;
@@ -602,6 +661,10 @@ public class EnemyMovement : MonoBehaviour
         return surfaceTraversalMovement.IsCurrentContext(traversalContext);
     }
 
+    /// <summary>
+    /// Records the current surface and selects the matching IMovementLogic: GroundMovement for Ground (and default),
+    /// SurfaceTraversalMovement for Wall, Ceiling and GenericSurface.
+    /// </summary>
     public void SetCurrentMovementSurface(MovementSurface surface)
     {
         currentMovementSurface = surface;
@@ -703,6 +766,9 @@ public class EnemyMovement : MonoBehaviour
     }
 
     // Called by SurfaceTraversalMovement — events can only be raised from the declaring class.
+    /// <summary>
+    /// Raises OnTransitionComplete on behalf of SurfaceTraversalMovement, since events can only be raised by the declaring class.
+    /// </summary>
     public void NotifyTransitionComplete() => OnTransitionComplete?.Invoke();
     public void NotifyEdgeDetected() => OnEdgeDetected?.Invoke();
 

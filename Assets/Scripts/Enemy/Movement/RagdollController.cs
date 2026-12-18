@@ -2,6 +2,11 @@ using UnityEngine;
 using UnityEngine.AI;
 using System.Collections.Generic;
 
+/// <summary>
+/// Switches the enemy between animated and ragdoll. Caches the child Rigidbodies and Colliders
+/// (excluding the root Rigidbody, the main CapsuleCollider and triggers) and toggles them together
+/// with the Animator, NavMeshAgent and main capsule.
+/// </summary>
 public class RagdollController : MonoBehaviour
 {
     private Rigidbody[] ragdollRigidbodies;
@@ -54,6 +59,10 @@ public class RagdollController : MonoBehaviour
         ragdollColliders = colliders.ToArray();
     }
 
+    /// <summary>
+    /// Turns the ragdoll on: disables Animator, NavMeshAgent and the main capsule, makes ragdoll bodies
+    /// non-kinematic with solid colliders, then applies an impulse to the hips Rigidbody. Does nothing if already active.
+    /// </summary>
     public void EnableFullRagdoll(Vector3 forceDirection, float forceAmount)
     {
         if (IsRagdollActive)
@@ -83,6 +92,10 @@ public class RagdollController : MonoBehaviour
         ApplyForce(forceDirection, forceAmount);
     }
 
+    /// <summary>
+    /// Returns to animated mode: ragdoll bodies kinematic, their colliders as triggers, and Animator,
+    /// NavMeshAgent and main capsule re-enabled. Also called from Awake.
+    /// </summary>
     public void DisableRagdoll()
     {
         IsRagdollActive = false;

@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// Enemy is dead. OnEnter stops movement, disables rotation, proximity, perception and the capsule collider, clears the chasing flag,
+/// then calls EnableRagdoll. Tick does nothing and nothing exits it. Entered from EnemyBrain when the enemy dies.
+/// </summary>
 public class DeadState : IEnemyState
 {
 
@@ -39,6 +43,10 @@ public class DeadState : IEnemyState
 
     public void OnExit() { }
 
+    /// <summary>
+    /// Enables the full ragdoll via brain.ragdollController.EnableFullRagdoll, pushed away from the player with force brain.LastHitForce.
+    /// If there is no ragdollController it triggers the Animator trigger IsDead instead.
+    /// </summary>
     public void EnableRagdoll()
     {
         if (brain.ragdollController == null)

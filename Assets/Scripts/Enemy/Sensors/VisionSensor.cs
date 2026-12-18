@@ -5,6 +5,10 @@ using UnityEditor;
 #endif
 using UnityEngine;
 
+/// <summary>
+/// Enemy eyesight. Each frame it checks distance, view cone and a raycast to the player, then sets HasLineOfSight, LastSeenPosition/LastSeenTime
+/// and VisibilityResult (None, Investigate or Chase), using the player's IVisibilityProvider and IPlayerMovement. Also raises OnPeripheralGlimpse.
+/// </summary>
 public class VisionSensor : MonoBehaviour
 {
     [SerializeField] private float maxViewDistance; // Make sure to increase this for realistic effect.. can be tweakable per enemy type
@@ -32,6 +36,9 @@ public class VisionSensor : MonoBehaviour
     private float visionClarity = 1f;
     private IVisibilityProvider visibilityProvider;
     private IPlayerMovement playerMovement;
+    /// <summary>
+    /// Outcome of the vision check: None (not noticed), Investigate (suspicious) or Chase (fully spotted).
+    /// </summary>
     public enum visibilityResult
     {
         None,
@@ -41,6 +48,10 @@ public class VisionSensor : MonoBehaviour
 
     public visibilityResult VisibilityResult;
 
+    /// <summary>
+    /// Finds the object tagged Player and caches its IVisibilityProvider and IPlayerMovement.
+    /// Scales view distance by fog: environmentVisibility = 1 - RenderSettings.fogDensity (clamped 0..1).
+    /// </summary>
     private void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
@@ -50,6 +61,14 @@ public class VisionSensor : MonoBehaviour
         environmentVisibility = Mathf.Clamp01(1f - RenderSettings.fogDensity);
     }
 
+    /// <summary>
+    /// Per-frame vision check. Fails if the player is beyond maxViewDistance * fog visibility or outside half of visionAngle.
+    /// Then raycasts from the enemy to a point 1.2 units above the player against obstacleMask (triggers ignored); line of sight only counts if the ray hits the Player.
+    /// LastSeenPosition/Time update normally in light; in darkness only when clarity is above investigateThreshold or the player is within chaseDistanceThresholdInDarkness.
+    /// Fires OnPeripheralGlimpse once per second while the player is in the outer half of the cone.
+    /// VisibilityResult: lit = Chase; dark = Chase if within chaseDistanceThresholdInDarkness or clarity above chaseThreshold,
+    /// Investigate if clarity above investigateThreshold (or player is performing an action and clarity is above BaseVisibility), otherwise None.
+    /// </summary>
     private void Update()
     {
         if (player == null)

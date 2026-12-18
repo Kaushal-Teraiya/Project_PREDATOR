@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Trigger-collider sensor that tracks nearby EnemyMovement and PlayerMovement objects.
+/// Used to detect close neighbours and compute a separation direction away from other enemies.
+/// </summary>
 public class ProximitySensor : MonoBehaviour
 {
     private HashSet<EnemyMovement> otherZombies = new HashSet<EnemyMovement>();
@@ -13,6 +17,9 @@ public class ProximitySensor : MonoBehaviour
     {
         myself = GetComponentInParent<EnemyMovement>();
     }
+    /// <summary>
+    /// Adds other enemies (not this enemy itself) to otherZombies and a PlayerMovement to players when they enter the trigger.
+    /// </summary>
     void OnTriggerEnter(Collider other)
     {
         var fella = other.gameObject.GetComponentInParent<EnemyMovement>();
@@ -46,6 +53,9 @@ public class ProximitySensor : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Removes an enemy from otherZombies when it leaves the trigger.
+    /// </summary>
     void OnTriggerExit(Collider other)
     {
         var fella = other.gameObject.GetComponentInParent<EnemyMovement>();
@@ -65,6 +75,10 @@ public class ProximitySensor : MonoBehaviour
         return otherZombies.Count > 0;
     }
 
+    /// <summary>
+    /// Returns a normalized flat (y = 0) direction pointing away from the nearby enemies, built by summing the unit directions from each one to this enemy.
+    /// Returns Vector3.zero if there are none.
+    /// </summary>
     public Vector3 GetSeparationDirection()
     {
         if (otherZombies.Count == 0)

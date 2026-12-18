@@ -1,7 +1,15 @@
 using UnityEngine;
 
+/// <summary>
+/// Plain C# class owned by EnemyBrain that decides where a crawling enemy should go on surfaces (ground, walls, ceiling).
+/// It keeps a base goal plus an override goal, turns the active goal into crawl intents on EnemyMovement, handles mounting walls, and monitors progress while chasing the player.
+/// EnemyBrain ticks it and hooks it to EnemyMovement.OnTransitionComplete and OnEdgeDetected. Only acts when the brain has a SurfaceCrawlAbility.
+/// </summary>
 public class SurfaceTraversalController
 {
+    /// <summary>
+    /// What the enemy is trying to achieve on surfaces: reach Top, Middle or Bottom, FreeMove on any surface, ReachPlayer, or ResolveProjectionCollapse (take a fallback route). None means no surface goal.
+    /// </summary>
     public enum Goal
     {
         None,
@@ -49,6 +57,9 @@ public class SurfaceTraversalController
         surfaceCrawlAbility = brain.SurfaceCrawlAbility;
     }
 
+    /// <summary>
+    /// Called by EnemyBrain each frame; runs ExecutePreferredSurfaceIntent.
+    /// </summary>
     public void Tick()
     {
         ExecutePreferredSurfaceIntent();
@@ -78,6 +89,9 @@ public class SurfaceTraversalController
         }
     }
 
+    /// <summary>
+    /// Sets both goal and overrideGoal to ReachPlayer when the enemy can crawl. InitializeInvestigate, InitializeSearch and InitializeWander do the same for their states, mostly setting overrideGoal to FreeMove.
+    /// </summary>
     public void InitializeChase()
     {
         if (surfaceCrawlAbility != null)
@@ -96,6 +110,9 @@ public class SurfaceTraversalController
         }
     }
 
+    /// <summary>
+    /// Resets the progress tracking used while pursuing: stores the current distance to the player and zeroes the stagnant, increasing-distance and check-timer counters.
+    /// </summary>
     public void InitializePursuitMonitoring()
     {
         previousDistanceToPlayer = Vector3.Distance(brain.transform.position, brain.player.transform.position);
@@ -104,6 +121,9 @@ public class SurfaceTraversalController
         progressCheckTimer = 0f;
     }
 
+    /// <summary>
+    /// Event handler for EnemyMovement.OnTransitionComplete; clears overrideGoal if it was ResolveProjectionCollapse.
+    /// </summary>
     public void HandleTransitionComplete()
     {
         if (overrideGoal == Goal.ResolveProjectionCollapse)
@@ -112,6 +132,9 @@ public class SurfaceTraversalController
         }
     }
 
+    /// <summary>
+    /// Event handler for EnemyMovement.OnEdgeDetected. Runs once per active goal. While chasing (or resolving a collapse) it picks a new override goal: Bottom if at the top, otherwise Top (70%) or Bottom. A Top goal switches to Bottom.
+    /// </summary>
     public void HandleEdgeDetected()
     {
         if (activeGoal == lastEdgeHandledGoal)
@@ -144,6 +167,10 @@ public class SurfaceTraversalController
         }
     }
 
+    /// <summary>
+    /// Core per-frame logic. Drops overrideGoal once reached, sets activeGoal (override, else goal), completes the goal if reached, then runs the matching Execute...Goal method.
+    /// Also enables or disables surface transitions on EnemyMovement depending on the goal.
+    /// </summary>
     private void ExecutePreferredSurfaceIntent()
     {
         if (activeGoal != lastEdgeHandledGoal)
@@ -257,6 +284,9 @@ public class SurfaceTraversalController
         ExecuteFallBackRoute();
     }
 
+    /// <summary>
+    /// Randomly sets overrideGoal to Top or Bottom to leave a bad route, and resets the stagnant and increasing-distance counters.
+    /// </summary>
     private void ExecuteFallBackRoute()
     {
         // Debug.Log("Fallback Route.");
@@ -267,6 +297,10 @@ public class SurfaceTraversalController
         increasingDistanceChecks = 0;
     }
 
+    /// <summary>
+    /// Chase logic while on a wall or ceiling. Updates progress checks, falls back to another route on timeout, no progress or moving away, and switches the brain to AttackState when HasReachedPlayer.
+    /// If the player direction projected onto the surface collapses it calls ResolveCollapse; otherwise it crawls toward the player (ExecuteNormalPursuit).
+    /// </summary>
     private void ExecuteReachPlayerGoal()
     {
         if (!IsOnWallOrCeiling())
@@ -323,6 +357,9 @@ public class SurfaceTraversalController
         progressTimer += Time.deltaTime;
     }
 
+    /// <summary>
+    /// Every ProgressCheckInterval, compares distance to the player with the previous check. Counts stagnant checks (gain below MinimumProgressDistance) and consecutive checks where the distance grew.
+    /// </summary>
     private void UpdatePursuitProgress()
     {
         progressCheckTimer += Time.deltaTime;
@@ -361,6 +398,9 @@ public class SurfaceTraversalController
         previousDistanceToPlayer = currentDistance;
     }
 
+    /// <summary>
+    /// Used when the player direction projected on the current surface is too small. Gets a continuation direction from EnemyMovement.GetContinuationDirection using the player's last movement direction and sets overrideGoal to ResolveProjectionCollapse. Skipped on the ceiling.
+    /// </summary>
     private void ResolveCollapse()
     {
         if (enemyMovement.IsCurrentMovementSurface(EnemyMovement.MovementSurface.Ceiling))
@@ -396,6 +436,10 @@ public class SurfaceTraversalController
         }
     }
 
+    /// <summary>
+    /// Casts rays in 8 horizontal directions from head height and picks the nearest surface hit whose tilt is within the ability's min/max angles.
+    /// Records whether it is a Wall or generic surface through EnemyMovement.SetDetectedGeometry and stores it as currentSurfaceInfo.
+    /// </summary>
     private bool TryNearbySurface(out SurfaceInfo surfaceHitInfo)
     {
         surfaceCrawlAbility = brain.SurfaceCrawlAbility;
@@ -478,6 +522,10 @@ public class SurfaceTraversalController
         return false;
     }
 
+    /// <summary>
+    /// Looks for a surface to climb down. In 8 directions it checks for a drop-off beyond the edge point (skips directions with ground below), then probes back toward the edge for a surface within the tilt limits.
+    /// Returns the nearest one found.
+    /// </summary>
     private bool TryDescendNearbySurface(out SurfaceInfo surfaceHitInfo)
     {
         surfaceHitInfo = default;
@@ -584,6 +632,10 @@ public class SurfaceTraversalController
         return false;
     }
 
+    /// <summary>
+    /// Called when on ground or ceiling and heading for another surface. Tries TryNearbySurface (climb up, or crawl toward the wall from the ceiling) and, if none, TryDescendNearbySurface when outside on the ground.
+    /// Starts mounting through InitializeMounting. Does nothing while mounting, on a wall, or with a FreeMove goal.
+    /// </summary>
     private void EvaluateSurface()
     {
         if (goal == Goal.FreeMove)
@@ -633,6 +685,9 @@ public class SurfaceTraversalController
         }
     }
 
+    /// <summary>
+    /// Moves the enemy onto a surface. If far, it moves toward the hit point in Chase mode. Within attachDistance it stops, requests a CrawlJump animation, waits tweakTiming seconds, then calls EnemyMovement.BeginSurfaceMount.
+    /// </summary>
     private void InitializeMounting(
         SurfaceCrawlAbility surfaceCrawlAbility,
         SurfaceInfo surfaceInfo,
@@ -721,6 +776,9 @@ public class SurfaceTraversalController
                 EnemyMovement.MovementSurface.Ground);
     }
 
+    /// <summary>
+    /// Tells whether a goal is satisfied: Top, Bottom and Middle use IsAtTop, IsAtBottom and IsInMiddle; None is always reached; FreeMove, ReachPlayer and ResolveProjectionCollapse never are.
+    /// </summary>
     private bool HasReachedGoal(Goal targetGoal)
     {
         switch (targetGoal)
@@ -771,6 +829,9 @@ public class SurfaceTraversalController
                enemyMovement.IsCurrentMovementSurface(EnemyMovement.MovementSurface.Ceiling);
     }
 
+    /// <summary>
+    /// True when the enemy is within PlayerVicinityThreshold of the player and HasClearance finds no obstacle (ClearanceMask) between them.
+    /// </summary>
     private bool HasReachedPlayer()
     {
         float distanceToPlayer = Vector3.Distance(

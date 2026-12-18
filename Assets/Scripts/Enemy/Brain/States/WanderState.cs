@@ -1,6 +1,10 @@
 // using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Enemy patrols between WayPoints from brain._WayPointManager. It picks a random free waypoint within brain._WayPointCollectionRadius (not the last one),
+/// walks to it, claims it, waits 1 to 2 seconds playing Idle, releases it and picks another. Switches to IdleState if no free waypoint exists.
+/// </summary>
 public class WanderState : IEnemyState
 {
     private EnemyBrain brain;
@@ -26,6 +30,10 @@ public class WanderState : IEnemyState
         PickNewTarget();
 
     }
+    /// <summary>
+    /// Walks to currentTarget. Drops the target if another enemy claimed it. On arrival tries TryClaimWayPoint; if it succeeds it waits (isWaiting),
+    /// afterwards it releases the waypoint and calls PickNewTarget. If the claim fails it picks a new target.
+    /// </summary>
     public void Tick()
     {
         var Enemy = brain.EnemyMovement;
@@ -84,6 +92,9 @@ public class WanderState : IEnemyState
         }
 
     }
+    /// <summary>
+    /// Releases the currently targeted waypoint, if any, and resets the animation intent.
+    /// </summary>
     public void OnExit()
     {
         if (currentTarget != null)
@@ -94,6 +105,9 @@ public class WanderState : IEnemyState
         }
     }
 
+    /// <summary>
+    /// Chooses a random free waypoint from wayPointManager.GetFreeInRadius, excluding lastTarget. Switches to IdleState if the list is empty.
+    /// </summary>
     private void PickNewTarget()
     {
         if (wayPointManager == null)

@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Combat style that attacks if within AttackRegisterDistance, otherwise chases. Picks only Close or Mid bands via SelectCloseOrMidBand.
+/// </summary>
 public class BerserkStyle : ICombatStyle
 {
     private EnemyBrain brain;
@@ -15,6 +18,9 @@ public class BerserkStyle : ICombatStyle
         // brain.SetAttackRegisterDistance(brain.CloseAttackAsset);
     }
 
+    /// <summary>
+    /// Switches to AttackState if within AttackRegisterDistance of the player, otherwise to ChaseState.
+    /// </summary>
     public void ExecuteOneShotDecesion()
     {
         // Debug.Log("[Berserk Style OneShot]");
@@ -31,6 +37,9 @@ public class BerserkStyle : ICombatStyle
         }
     }
 
+    /// <summary>
+    /// Picks a new Close or Mid band, then switches to AttackState if within AttackRegisterDistance, otherwise ChaseState.
+    /// </summary>
     public void HandleAttackEnd()
     {
         // Debug.Log("Berserk style");
@@ -56,6 +65,9 @@ public class BerserkStyle : ICombatStyle
         // Debug.Log("[Berserk Style TICK]");
     }
 
+    /// <summary>
+    /// Calls brain.SelectCloseOrMidBand.
+    /// </summary>
     public void PrepareInitialDecision()
     {
         brain.SelectCloseOrMidBand();

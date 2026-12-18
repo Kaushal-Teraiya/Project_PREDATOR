@@ -69,6 +69,11 @@ public class SurfaceTraversalMovement : IMovementLogic
 
     #region Movement API
 
+    /// <summary>
+    /// Only active in TraversalPhase.Traversing. Each call checks for a surface ahead (EvaluateNewSurfaceTransition),
+    /// checks the surface continues under the enemy (CheckSurfaceContinuity), refreshes the crawl target and moves toward it.
+    /// The destination argument is not used; the target comes from crawlTarget.
+    /// </summary>
     public void MoveTo(Vector3 destination)
     {
         if (!IsCurrentPhase(EnemyMovement.TraversalPhase.Traversing))
@@ -117,6 +122,11 @@ public class SurfaceTraversalMovement : IMovementLogic
         currentTraversalContext = wallAhead ? EnemyMovement.TraversalContext.Inside : EnemyMovement.TraversalContext.Outside;
     }
 
+    /// <summary>
+    /// Used at a surface edge. Raycasts backward from just ahead of the enemy to find the surface around the edge.
+    /// If allowed and the normal differs enough from the current one, it locks transitions, computes the new alignment
+    /// and starts mounting. If nothing is hit, it picks a shorter crawl target.
+    /// </summary>
     private void ProbeNewSurface()
     {
         if (isTransitionLocked)
@@ -180,6 +190,10 @@ public class SurfaceTraversalMovement : IMovementLogic
         }
     }
 
+    /// <summary>
+    /// Returns the vector used to work out the forward direction on the new surface: the normal for Inside context,
+    /// its negative for Outside, otherwise Vector3.down.
+    /// </summary>
     private Vector3 GetProjectableVector(Vector3 surfaceNormal)
     {
         /*This function calculates which world axis is pointing into the current surface that the enemy AI is On ,
@@ -241,6 +255,10 @@ public class SurfaceTraversalMovement : IMovementLogic
 
     #region Surface Alignment & Orientation
 
+    /// <summary>
+    /// Stores newSurface as currentSurface and computes targetRotation and targetPosition for it.
+    /// Switches to TraversalPhase.Mounting and disables the NavMeshAgent. AlignToSurface then performs the move.
+    /// </summary>
     private void ComputeSurfaceAlignment(SurfaceInfo newSurface)
     {
         Vector3 alignmentVector = GetProjectableVector(currentSurface.surfaceHitNormal);
@@ -258,6 +276,10 @@ public class SurfaceTraversalMovement : IMovementLogic
 
     #region Traversal Movement
 
+    /// <summary>
+    /// Raycasts down into the current surface ahead of the enemy. If there is none (an edge), raises owner.NotifyEdgeDetected
+    /// once and, if transitions are allowed, probes for a new surface.
+    /// </summary>
     private void CheckSurfaceContinuity()
     {
         var origin = transform.position + transform.forward * owner.EyeOffset + owner.currentSurfaceNormal * 1f;
@@ -287,6 +309,11 @@ public class SurfaceTraversalMovement : IMovementLogic
         }
     }
 
+    /// <summary>
+    /// Raycasts toward the crawl target for a surface in the way. If a transition to it is allowed, stores it as detectedSurface,
+    /// sets TraversalPhase.Transitioning with Inside context and computes the alignment.
+    /// If the hit is ground and not allowed, it picks a new crawl target.
+    /// </summary>
     private void EvaluateNewSurfaceTransition(Vector3 directionToCrawlTarget)
     {
         if (IsCurrentPhase(EnemyMovement.TraversalPhase.Transitioning))
@@ -325,6 +352,10 @@ public class SurfaceTraversalMovement : IMovementLogic
         }
     }
 
+    /// <summary>
+    /// Classifies a hit: tag "Sphere" is GenericSurface, otherwise by the normal's dot with up:
+    /// above 0.7 Ground, below -0.7 Ceiling, else Wall.
+    /// </summary>
     private EnemyMovement.MovementSurface DetermineMovementSurface(RaycastHit hit)
     {
         if (hit.collider.CompareTag("Sphere"))
@@ -347,6 +378,9 @@ public class SurfaceTraversalMovement : IMovementLogic
         }
     }
 
+    /// <summary>
+    /// Raycasts down into the surface and repositions the enemy at the hit point plus surfaceOffset along the normal.
+    /// </summary>
     private void StickToSurface()
     {
         Vector3 origin = transform.position + owner.currentSurfaceNormal;
@@ -365,6 +399,10 @@ public class SurfaceTraversalMovement : IMovementLogic
         }
     }
 
+    /// <summary>
+    /// Moves toward the crawl target at SurfaceCrawlAbility.crawlSpeed, turns to face it relative to the surface normal,
+    /// then calls StickToSurface. Skipped while isChangingSurface is true.
+    /// </summary>
     private void ExecuteSurfaceTraversal(Vector3 directionToCrawlTarget)
     {
         directionToCrawlTarget.Normalize();
@@ -389,6 +427,9 @@ public class SurfaceTraversalMovement : IMovementLogic
 
     #region Direction Helpers
 
+    /// <summary>
+    /// Converts a CrawlIntent into a world direction on the current surface (up, down, left, right, desired direction or random).
+    /// </summary>
     private Vector3 GetCrawlDirection(EnemyMovement.CrawlIntent intent)
     {
         switch (intent)
@@ -440,6 +481,9 @@ public class SurfaceTraversalMovement : IMovementLogic
         return randomDir;
     }
 
+    /// <summary>
+    /// Returns SurfaceLeft or SurfaceRight, whichever aligns better with the direction to the player. Exposed through EnemyMovement.GetContinuationDirection.
+    /// </summary>
     public EnemyMovement.CrawlIntent GetContinuationDirection(Vector3 toPlayer)
     {
         float leftDot = Vector3.Dot(toPlayer.normalized, GetSurfaceLeftDirection());
@@ -458,6 +502,10 @@ public class SurfaceTraversalMovement : IMovementLogic
 
     #region Mounting & Transitions
 
+    /// <summary>
+    /// Starts mounting a surface from outside: stores the crawl ability and surface, computes target rotation and position,
+    /// sets TraversalPhase.Mounting and disables the NavMeshAgent. Ignored if already mounting.
+    /// </summary>
     public void BeginSurfaceMount(SurfaceInfo surfaceInfo, SurfaceCrawlAbility surfaceCrawlAbility, Vector3 projectionVector)
     {
         if (IsCurrentPhase(EnemyMovement.TraversalPhase.Mounting))
@@ -484,6 +532,10 @@ public class SurfaceTraversalMovement : IMovementLogic
         owner.SetAgentEnabled(false);
     }
 
+    /// <summary>
+    /// Called every frame by EnemyMovement.Update while mounting. Eases rotation and position toward the targets,
+    /// and when close enough snaps to them, notifies owner.NotifyTransitionComplete and calls InitializeTraversal.
+    /// </summary>
     public void AlignToSurface()
     {
         transform.rotation = Quaternion.Slerp(
@@ -510,6 +562,10 @@ public class SurfaceTraversalMovement : IMovementLogic
         }
     }
 
+    /// <summary>
+    /// Finishes mounting: sets TraversalPhase.Traversing, tells the owner the new MovementSurface (detectedGeometry) and surface normal,
+    /// sets a Random crawl intent, picks a crawl target and requests the SurfaceCrawl animation.
+    /// </summary>
     private void InitializeTraversal()
     {
         currentTraversalPhase = EnemyMovement.TraversalPhase.Traversing;
@@ -551,6 +607,10 @@ public class SurfaceTraversalMovement : IMovementLogic
 
     #region Traversal Targets
 
+    /// <summary>
+    /// Picks crawlTarget by raycasting onto the surface at a point roamDistance away in the current crawl direction.
+    /// If every attempt misses, it retries with half the distance and one fewer attempt.
+    /// </summary>
     private void PickNewCrawlTarget(int remainingAttempts, float currentRoamDistance)
     {
         if (remainingAttempts <= 0)
@@ -642,6 +702,9 @@ public class SurfaceTraversalMovement : IMovementLogic
         currentTraversalPhase = phase;
     }
 
+    /// <summary>
+    /// True if a transition to targetSurface is allowed: always for Wall to Wall, otherwise whatever isTransitionAllowed is.
+    /// </summary>
     public bool CanTransitionTo(EnemyMovement.MovementSurface targetSurface)
     {
         if (owner.IsCurrentMovementSurface(EnemyMovement.MovementSurface.Wall) && targetSurface == EnemyMovement.MovementSurface.Wall)

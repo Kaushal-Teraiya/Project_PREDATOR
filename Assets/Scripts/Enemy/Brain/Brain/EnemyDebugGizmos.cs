@@ -1,10 +1,17 @@
 using UnityEngine;
 
+/// <summary>
+/// Editor-only visualisation of the enemy's decisions. Reads EnemyBrain and draws combat bands, investigation area, chase target,
+/// reposition target, lunge prediction and the player's movement direction using Gizmos.
+/// </summary>
 [RequireComponent(typeof(EnemyBrain))]
 public class EnemyDebugGizmos : MonoBehaviour
 {
     private EnemyBrain brain;
 
+    /// <summary>
+    /// Draws every debug gizmo around the player and the enemy using data exposed by EnemyBrain (attack assets, chaseTargetPosition, Debug_* fields).
+    /// </summary>
     private void OnDrawGizmos()
     {
         brain ??= GetComponent<EnemyBrain>();
@@ -100,6 +107,9 @@ public class EnemyDebugGizmos : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Draws the minRange and maxRange circles of an AttackTypes profile around center.
+    /// </summary>
     private void DrawBand(AttackTypes profile, Vector3 center, Color color)
     {
         if (profile == null) return;
@@ -125,6 +135,9 @@ public class EnemyDebugGizmos : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Draws an arc segment (the reposition slice) between two angles as a thick band.
+    /// </summary>
     private void DrawSemicircle(
         Vector3 center, float start, float end,
         float radius, Color color)

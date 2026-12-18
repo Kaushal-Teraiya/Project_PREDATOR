@@ -2,6 +2,11 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Enemy circles to a spot around the player inside the attack band. OnEnter picks an angle (brain.ChooseBandSlice) and a radius within brain.GetEffectiveBandRange,
+/// and the target is re-computed each Tick relative to the moving player. On arrival it calls AttackRepositionStyle.OnRepositionComplete (if that is the current style) and switches to AttackState;
+/// after brain.RepositionTimeout it switches to BufferState.
+/// </summary>
 public class RepositionState : IEnemyState
 {
     private EnemyBrain brain;
@@ -53,6 +58,10 @@ public class RepositionState : IEnemyState
         // var offset = direction * radius;
         // target = brain.player.transform.position + offset;
     }
+    /// <summary>
+    /// Moves to the NavMesh-sampled target point around the player while requesting the Reposition animation. Switches to AttackState on reaching it
+    /// (within brain.RepositionArrivalRadius) or to BufferState on timeout.
+    /// </summary>
     public void Tick()
     {
         repositionTimer += Time.deltaTime;
@@ -112,6 +121,9 @@ public class RepositionState : IEnemyState
         //isCommitedToReposition bool is set inside the attackState HandleAttackEnd() function.
     }
 
+    /// <summary>
+    /// Subscribed to EnemyMovement.OnLeapEnded while in this state. After a leap it picks a new angle and radius in the band and resets the desired position to the enemy's current position.
+    /// </summary>
     private void HandleLeapEnded()
     {
         var band = brain.GetEffectiveBandRange(brain.CurrentAttackProfile);

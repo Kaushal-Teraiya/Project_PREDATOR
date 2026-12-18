@@ -1,4 +1,7 @@
 using UnityEngine;
+/// <summary>
+/// Combat style that alternates attacking with repositioning. Moves to RepositionState when the target is obstructed, outside the effective band range, or a fresh reposition is needed (Far band); otherwise attacks.
+/// </summary>
 public class AttackRepositionStyle : ICombatStyle
 {
     private EnemyBrain brain;
@@ -9,6 +12,9 @@ public class AttackRepositionStyle : ICombatStyle
         this.brain = brain;
     }
 
+    /// <summary>
+    /// Sets needsFreshReposition when the current combat band is Far.
+    /// </summary>
     public void Enter()
     {
         // Debug.Log("[AttackReposition Style ENTER]");
@@ -16,6 +22,9 @@ public class AttackRepositionStyle : ICombatStyle
         needsFreshReposition = brain.GetCurrentCombatBand() == EnemyBrain.CombatBand.Far;
     }
 
+    /// <summary>
+    /// Switches to RepositionState if NeedToReposition returns true, otherwise to AttackState.
+    /// </summary>
     public void ExecuteOneShotDecesion()
     {
         if (NeedToReposition())
@@ -27,6 +36,10 @@ public class AttackRepositionStyle : ICombatStyle
         brain.SwitchState(brain.AttackState);
     }
 
+    /// <summary>
+    /// Only applies on the Ground surface. True if a fresh reposition is pending, if a raycast to the player hits an obstacle on ObstacleMaskForReposition,
+    /// or if the distance is outside the effective band range (plus tolerance) and not already committed to repositioning.
+    /// </summary>
     private bool NeedToReposition()
     {
         var enemy = brain.EnemyMovement;
@@ -78,6 +91,10 @@ public class AttackRepositionStyle : ICombatStyle
         return outsideBand && !brain.IsCommitedToReposition;
     }
 
+    /// <summary>
+    /// After an attack: clears the reposition commitment and selects the next band. Far band goes to RepositionState; otherwise a 50% roll
+    /// chooses attack/chase by AttackRegisterDistance, or chase/reposition by distance versus FarAttackAsset.maxRange * 1.5.
+    /// </summary>
     public void HandleAttackEnd()
     {
         // Debug.Log("Attack Reposition Style");
@@ -131,10 +148,16 @@ public class AttackRepositionStyle : ICombatStyle
         // Debug.Log("[AttackReposition Style TICK]");
     }
 
+    /// <summary>
+    /// Clears needsFreshReposition.
+    /// </summary>
     public void OnRepositionComplete()
     {
         needsFreshReposition = false;
     }
+    /// <summary>
+    /// Calls brain.SelectNextBand to pick the first band.
+    /// </summary>
     public void PrepareInitialDecision()
     {
         brain.SelectNextBand();

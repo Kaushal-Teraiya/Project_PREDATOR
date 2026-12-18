@@ -1,6 +1,9 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Enemy health. Applies damage, plays a hit reaction, and tells EnemyBrain to die when health reaches zero.
+/// </summary>
 public class EnemyHealth : MonoBehaviour, IDamageable
 {
 
@@ -21,6 +24,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         currentHealth = maxHealth;
     }
 
+    /// <summary>
+    /// IDamageable entry point. Subtracts health; at zero marks the enemy dead and calls EnemyDie, otherwise 50% of the time sets Idle movement,
+    /// triggers the Hit animation and starts PlayHitReaction.
+    /// </summary>
     public void TakeDamage(HitResult hitResult, float amount)
     {
         if (EnemyisDead)
@@ -51,6 +58,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
     }
 
+    /// <summary>
+    /// Waits for the animator to enter and finish the HitReaction_ state, then switches the brain to BufferState if the enemy is still alive.
+    /// </summary>
     private IEnumerator PlayHitReaction()
     {
         // Wait until the animator actually enters the hit reaction state
@@ -66,6 +76,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         hitReactionCoroutine = null;
     }
 
+    /// <summary>
+    /// Passes the hit direction and force to EnemyBrain.SetHitImpact, then calls EnemyBrain.HandleDeath.
+    /// </summary>
     private void EnemyDie(HitResult hitResult)
     {
         brain.SetHitImpact(hitResult.hitDirection, hitResult.hitForce);

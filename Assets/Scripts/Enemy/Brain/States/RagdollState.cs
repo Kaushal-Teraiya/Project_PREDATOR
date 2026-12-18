@@ -1,6 +1,9 @@
 // using NUnit.Framework.Internal;
 using UnityEngine;
 
+/// <summary>
+/// Placeholder state. OnEnter, Tick and OnExit are empty.
+/// </summary>
 public class RagdollState : IEnemyState
 {
     private EnemyBrain brain;

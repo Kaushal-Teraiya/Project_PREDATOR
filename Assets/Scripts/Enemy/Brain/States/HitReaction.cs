@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Placeholder state for reacting to being hit. OnEnter, Tick and OnExit are empty.
+/// </summary>
 public class HitReaction : IEnemyState
 {
     private EnemyBrain brain;

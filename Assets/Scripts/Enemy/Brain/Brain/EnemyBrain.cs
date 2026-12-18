@@ -8,6 +8,10 @@ using UnityEngine;
 // using UnityEngine.AI;
 
 
+/// <summary>
+/// Central controller of an enemy. Owns the state instances (idle, investigate, search, chase, attack, dead, wander, buffer, reposition, combat),
+/// the current state, and the helper controllers (surface traversal, combat, search, perception), and exposes tuning values and queries to them.
+/// </summary>
 public class EnemyBrain : MonoBehaviour
 {
     [Header("Sensors")]
@@ -105,6 +109,9 @@ public class EnemyBrain : MonoBehaviour
     public float AttackCooldown => attackCooldown;
     public float MidBandCompression => midBandCompression;
     public float FarBandCompression => farBandCompression;
+    /// <summary>
+    /// Distance band the enemy is currently fighting from (None, Far, Mid, Close). Stored in currentCombatBand by SetCombatBand.
+    /// </summary>
     public enum CombatBand
     {
         None,
@@ -119,6 +126,9 @@ public class EnemyBrain : MonoBehaviour
     [SerializeField] private float lungeAttackPredictionDistance = 1.5f;
     private ICombatStyle currentCombatStyle;
     public ICombatStyle CurrentCombatStyle => currentCombatStyle;
+    /// <summary>
+    /// Selects which ICombatStyle implementation CombatStyleFactory.Create builds in Start (AttackReposition, Berserk, Circling).
+    /// </summary>
     public enum CombatStyleType
     {
         AttackReposition,
@@ -233,6 +243,10 @@ public class EnemyBrain : MonoBehaviour
     //============================================Functions============================================//
 
     #region Unity Lifecycle
+    /// <summary>
+    /// Caches sensors, EnemyMovement, EnemyHealth, RagdollController and EnemyAnimationController, creates the SurfaceTraversalController,
+    /// and picks the pursuit behaviour via AssignPursuitBehavior.
+    /// </summary>
     void Awake()
     {
         soundSensor = GetComponent<SoundSensor>();
@@ -245,6 +259,10 @@ public class EnemyBrain : MonoBehaviour
 
         AssignPursuitBehavior();
     }
+    /// <summary>
+    /// Creates all state objects, finds the Player and its PlayerMovement/PlayerHealth, builds the combat style and the Search/Combat/Perception controllers,
+    /// subscribes to player death and EnemyMovement events, then enters IdleState.
+    /// </summary>
     void Start()
     {
         idleState = new IdleState(this);
@@ -278,6 +296,9 @@ public class EnemyBrain : MonoBehaviour
         //SetPreferredMovementSurface(EnemyMovement.MovementSurface.Ground);
     }
 
+    /// <summary>
+    /// Per-frame loop: CheckPerception, CheckStateChange, surface traversal tick, the current state's Tick, then applies the animation intent through EnemyMovement.ApplyAnimationIntent.
+    /// </summary>
     void Update()
     {
         // Animator_SetFloat("Speed", enemyMovement.MovementSpeed);
@@ -314,6 +335,9 @@ public class EnemyBrain : MonoBehaviour
         surfaceTraversalController.InitializeChase();
     }
 
+    /// <summary>
+    /// Uses CrawlerPursuitBehaviour if the archetype has a SurfaceCrawlAbility, otherwise GroundPursuitBehaviour.
+    /// </summary>
     private void AssignPursuitBehavior()
     {
         if (GetAbility<SurfaceCrawlAbility>() != null)
@@ -334,6 +358,9 @@ public class EnemyBrain : MonoBehaviour
     #endregion
 
     #region Getter , Collector & Helper Functions
+    /// <summary>
+    /// Returns the first ability of type T from enemyArchetype.enemyAbilities, or null if the archetype has none.
+    /// </summary>
     public T GetAbility<T>() where T : EnemyAbility
     {
         foreach (var ability in enemyArchetype.enemyAbilities)
@@ -346,6 +373,9 @@ public class EnemyBrain : MonoBehaviour
         return null;
     }
 
+    /// <summary>
+    /// Stores the last hit direction and force (set by EnemyHealth on death) so the ragdoll can use them.
+    /// </summary>
     public void SetHitImpact(Vector3 direction, float force)
     {
         LastHitDirection = direction;
@@ -355,6 +385,9 @@ public class EnemyBrain : MonoBehaviour
     #endregion
 
     #region State Decesions
+    /// <summary>
+    /// Changes the active state: re-enables rotation and clears the rotation intent, calls OnExit on the old state and OnEnter on the new one.
+    /// </summary>
     public void SwitchState(IEnemyState newState)
     {
         enemyMovement.SetRotationPermission(true);
@@ -363,6 +396,10 @@ public class EnemyBrain : MonoBehaviour
         currentState = newState;
         currentState?.OnEnter();
     }
+    /// <summary>
+    /// Decides state transitions each frame: freezes to idle when the player is dead, chase to combat when in band, cooldown-free and facing the player,
+    /// vision results to chase or investigate, stimulus (sound) to investigate, investigate to search, and search to idle when complete.
+    /// </summary>
     private void CheckStateChange()
     {
         // if (true)
@@ -485,6 +522,10 @@ public class EnemyBrain : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Ticks PerceptionController and copies the last stimulus and last confirmed player position/time. While chasing it updates chaseTargetPosition,
+    /// and on first sight of the player it requests a pause before chase.
+    /// </summary>
     private void CheckPerception()
     {
         perceptionController.Tick();
@@ -525,6 +566,9 @@ public class EnemyBrain : MonoBehaviour
         searchController.NotifySearchPointReleased(point);
     }
 
+    /// <summary>
+    /// Stops the chase and starts an investigation around lastChasePosition (postChase set), then switches to InvestigateState.
+    /// </summary>
     public void EndChase(Vector3 lastChasePosition)
     {
         SetCurrentlyChasing(false);
@@ -594,6 +638,9 @@ public class EnemyBrain : MonoBehaviour
 
     #region State Queries & Control
 
+    /// <summary>
+    /// True when a current attack profile exists and the enemy is in AttackState or CombatState.
+    /// </summary>
     public bool IsInCombat()
     {
         if (currentAttackProfile == null)
@@ -680,6 +727,9 @@ public class EnemyBrain : MonoBehaviour
         _CombatController.NotifyAttackEnded();
     }
 
+    /// <summary>
+    /// Switches to DeadState. Called by EnemyHealth when health reaches zero.
+    /// </summary>
     public void HandleDeath()
     {
         SwitchState(deadState);
@@ -700,6 +750,9 @@ public class EnemyBrain : MonoBehaviour
         return enemyHealth.EnemyisDead;
     }
 
+    /// <summary>
+    /// Forwards an attack-hit event to AttackState if it is the current state.
+    /// </summary>
     public void HandleAttackHit()
     {
         if (IsInState(attackState))
@@ -708,6 +761,9 @@ public class EnemyBrain : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Forwards an attack-end event to AttackState if it is the current state.
+    /// </summary>
     public void HandleAttackEnd()
     {
         if (IsInState(attackState))
@@ -741,6 +797,9 @@ public class EnemyBrain : MonoBehaviour
         isEndingChase = _isEndingChase;
     }
 
+    /// <summary>
+    /// Asks PerceptionController whether the latest vision result matches expectedResult.
+    /// </summary>
     public bool CheckVisibilityResult(VisionSensor.visibilityResult expectedResult)
     {
         return perceptionController.CheckVisibilityResult(expectedResult);
@@ -751,6 +810,9 @@ public class EnemyBrain : MonoBehaviour
         isCommitedToReposition = _isCommited;
     }
 
+    /// <summary>
+    /// Sets the current combat band and attack profile and updates the attack register distance from profile.attackRegisterDistance.
+    /// </summary>
     internal void SetCombatBand(CombatBand band, AttackTypes profile)
     {
         currentCombatBand = band;

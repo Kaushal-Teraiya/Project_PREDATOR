@@ -3,6 +3,10 @@ using System.Xml;
 using UnityEngine;
 using UnityEngine.SocialPlatforms;
 
+/// <summary>
+/// Enemy searches an area point by point using SearchPoints supplied by brain.GetCurrentSearchPoint, in phases (SearchPhase).
+/// EnemyBrain switches to IdleState when brain.IsSearchComplete. OnExit frees any observer slot and calls brain.SetPostChase(false).
+/// </summary>
 public class SearchState : IEnemyState
 {
     private EnemyBrain brain;
@@ -20,6 +24,10 @@ public class SearchState : IEnemyState
 
 
     //private Vector3 personalOffset;
+    /// <summary>
+    /// Moving: walk to the search point. Scanning: stand still for scanDuration after claiming the point.
+    /// Spreading: walk to an observer slot position because another enemy holds the point. Observing: stand at the slot for observeDuration, looking at the point or a random direction.
+    /// </summary>
     private enum SearchPhase
     {
         Moving,
@@ -55,6 +63,11 @@ public class SearchState : IEnemyState
         SetLookAt(targetPosition);
         currentPhase = SearchPhase.Moving;
     }
+    /// <summary>
+    /// Runs the current SearchPhase. Moving claims the point on arrival (TryClaimSearchPoint) and goes to Scanning, or takes an observer slot and goes to Spreading,
+    /// or skips the point if no slot is free. After Scanning or Observing it releases what it held, calls brain.IncrementSearchIndex and moves to the next point.
+    /// At the end applies movement, rotation permission and Walk or Idle animation for the phase.
+    /// </summary>
     public void Tick()
     {
 
@@ -304,6 +317,9 @@ public class SearchState : IEnemyState
         LookAt = _LookAt;
     }
 
+    /// <summary>
+    /// Returns the current SearchPhase name as a string.
+    /// </summary>
     public string GetPhase()
     {
         return currentPhase.ToString();

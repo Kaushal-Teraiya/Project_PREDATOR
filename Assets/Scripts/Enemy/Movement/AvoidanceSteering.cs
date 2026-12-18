@@ -1,8 +1,17 @@
 using Unity.Mathematics;
 using UnityEngine;
 
+/// <summary>
+/// Steers the enemy around nearby zombies (and the player, when enabled) using ProximitySensor.
+/// Picks a left or right side, then exposes a yawed override direction via HasOverrideDirection
+/// that GroundMovement.MoveTo uses instead of its path direction until the enemy is clear.
+/// </summary>
 public class AvoidanceSteering : MonoBehaviour
 {
+    /// <summary>
+    /// Avoidance state: None (not avoiding), Avoid (initial sidestep), Esc180 (escalated state
+    /// entered from Avoid after escalationTime).
+    /// </summary>
     private enum AvoidanceMode
     {
         None,
@@ -10,6 +19,10 @@ public class AvoidanceSteering : MonoBehaviour
         Esc180
     }
 
+    /// <summary>
+    /// Data for the current avoidance: the forward direction when it started, chosen side (-1 or 1),
+    /// yaw angle applied to that direction, and the start time.
+    /// </summary>
     private struct AvoidanceIntent
     {
         public Vector3 baseAvoidanceForward;
@@ -42,6 +55,10 @@ public class AvoidanceSteering : MonoBehaviour
     private bool CanRotate;
     private bool avoidanceEnabled;
 
+    /// <summary>
+    /// Returns true while avoiding, with the base forward direction rotated by the avoidance yaw.
+    /// Read by GroundMovement.MoveTo to replace the normal path direction.
+    /// </summary>
     public bool HasOverrideDirection(out Vector3 overrideDir)
     {
         if (mode == AvoidanceMode.None)
@@ -66,6 +83,12 @@ public class AvoidanceSteering : MonoBehaviour
 
     }
 
+    /// <summary>
+    /// Runs every Update. When idle and rotation is permitted, tries to start avoidance from zombies
+    /// (and from the player if SetPlayerAvoidance enabled it). When avoiding, waits out the minimum
+    /// lock time, then releases once no pressure is on the opposite side and the body faces the new
+    /// direction, or escalates to Esc180 after escalationTime.
+    /// </summary>
     private void UpdateAvoidance()
     {
         if (mode == AvoidanceMode.None)
@@ -153,6 +176,11 @@ public class AvoidanceSteering : MonoBehaviour
     }
 
 
+    /// <summary>
+    /// Starts avoidance. Picks the side from the cross product of forward and the direction to the
+    /// obstacle (random per-enemy handedness if almost head-on), applies the player or zombie default
+    /// yaw, and enters AvoidanceMode.Avoid.
+    /// </summary>
     private void Commit(Vector3 baseForward, Vector3 directionFromZtoOtherZ)
     {
         intent.baseAvoidanceForward = baseForward.normalized;
@@ -184,6 +212,10 @@ public class AvoidanceSteering : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// True if a nearby zombie in front is on the opposite side from the chosen avoidance side,
+    /// which keeps the avoidance from being released.
+    /// </summary>
     private bool OppositeSideHasPressure()
     {
         foreach (var otherZombie in proximitySensor.NearbyZombies())
@@ -250,6 +282,9 @@ public class AvoidanceSteering : MonoBehaviour
         intent.avoidanceStartTime = Time.time;
     }
 
+    /// <summary>
+    /// Set by GroundMovement.MoveTo from EnemyMovement.CanRotate. New avoidance is only started while this is true.
+    /// </summary>
     public void SetRotationPermission(bool _canRotate)
     {
         CanRotate = _canRotate;
@@ -260,6 +295,9 @@ public class AvoidanceSteering : MonoBehaviour
         return mode != AvoidanceMode.None;
     }
 
+    /// <summary>
+    /// Enables or disables avoiding the player. Called through EnemyMovement.SetPlayerAvoidance.
+    /// </summary>
     public void SetPlayerAvoidance(bool _value)
     {
         avoidanceEnabled = _value;

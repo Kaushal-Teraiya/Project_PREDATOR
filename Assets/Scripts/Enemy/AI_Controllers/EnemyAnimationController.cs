@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Gives each enemy a random look: on Awake it builds an AnimatorOverrideController and swaps the Walk_, Idle_, Run_, Death_ and HitReaction_ slots with random clips from the serialized variant lists.
+/// EnemyBrain calls OverrideAttackAnimation to set the attack clip at attack time.
+/// </summary>
 [RequireComponent(typeof(Animator))]
 public class EnemyAnimationController : MonoBehaviour
 {
@@ -43,6 +47,9 @@ public class EnemyAnimationController : MonoBehaviour
         animator.runtimeAnimatorController = animatorOverrideController;
     }
 
+    /// <summary>
+    /// Puts the given clip in the Attack_ slot of the override controller and immediately plays the "Attack" state from the start.
+    /// </summary>
     public void OverrideAttackAnimation(AnimationClip clip)
     {
         animatorOverrideController["Attack_"] = clip;

@@ -1,6 +1,9 @@
 // using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Combat style that orbits the player at a fixed radius (circlingRadius) at orbitingSpeed degrees per second instead of attacking directly.
+/// </summary>
 public class CirclingStyle : ICombatStyle
 {
     private float circlingRadius = 15f;
@@ -13,6 +16,9 @@ public class CirclingStyle : ICombatStyle
     {
         this.brain = brain;
     }
+    /// <summary>
+    /// Sets movement mode to Chase, disables player avoidance, and starts the orbit angle from the enemy's current offset to the player.
+    /// </summary>
     public void Enter()
     {
         // Debug.Log("Circling state entered");
@@ -34,6 +40,9 @@ public class CirclingStyle : ICombatStyle
         // Debug.Log("[CirclingStyle] One Shot Executed.");
     }
 
+    /// <summary>
+    /// Switches back to CombatState.
+    /// </summary>
     public void HandleAttackEnd()
     {
         // Debug.Log("[CirclingStyle] Handling Attack End");
@@ -45,6 +54,9 @@ public class CirclingStyle : ICombatStyle
         // Debug.Log("Exited Circling Style");
     }
 
+    /// <summary>
+    /// Requests the Run animation, advances orbitAngle, and moves toward the point on the circle around the player while rotating toward it.
+    /// </summary>
     public void Tick()
     {
         brain.EnemyMovement.RequestAnimation(new AnimationIntent(AnimationType.Run, 50));
@@ -62,6 +74,9 @@ public class CirclingStyle : ICombatStyle
         brain.EnemyMovement.MoveTo(targetPosition);
     }
 
+    /// <summary>
+    /// Calls brain.SelectNextBand.
+    /// </summary>
     public void PrepareInitialDecision()
     {
         brain.SelectNextBand();

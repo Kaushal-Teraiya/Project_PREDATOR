@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// Instant decision state with no duration of its own. On enter it measures the distance to the player:
+/// switches to AttackState if within brain.AttackDistance, otherwise to ChaseState. RepositionState switches here when it times out.
+/// </summary>
 public class BufferState : IEnemyState
 {
     private EnemyBrain brain;
