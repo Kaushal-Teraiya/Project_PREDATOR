@@ -86,6 +86,8 @@ public class VisionSensor : MonoBehaviour
             return;
         }
 
+        // NOTE: displacement, speed and movementFactor below are computed but movementFactor is never used afterwards,
+        // so previousPlayerPosition only exists to feed a value nothing reads.
         Vector3 displacement = player.position - previousPlayerPosition;
         float speed = displacement.magnitude / Time.deltaTime;
 

@@ -11,6 +11,7 @@ public class RepositionState : IEnemyState
 {
     private EnemyBrain brain;
     private Vector3 desiredPosition;
+    // NOTE: only ever written (via SetFoundValidPosition), never read.
     private bool foundValidPosition;
     private Vector3 target;
     private Vector3 offsetDirection;

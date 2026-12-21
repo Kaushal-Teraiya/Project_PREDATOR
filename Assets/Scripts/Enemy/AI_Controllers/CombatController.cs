@@ -94,6 +94,7 @@ public class CombatController
         return positioning <= desiredBandDistance + brain.BandDistanceTolerance;
     }
 
+    // NOTE: every branch returns currentProfile.attackRange, so the band checks do not change the result.
     private float GetDesiredBandDistance(EnemyBrain.CombatBand combatBand, AttackTypes currentProfile)
     {
         if (combatBand == EnemyBrain.CombatBand.Far && currentProfile == brain.FarAttackAsset)

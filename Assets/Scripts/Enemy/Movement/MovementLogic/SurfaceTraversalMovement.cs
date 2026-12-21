@@ -18,6 +18,7 @@ public class SurfaceTraversalMovement : IMovementLogic
     private EnemyMovement.TraversalContext currentTraversalContext;
     private EnemyMovement.TraversalPhase currentTraversalPhase;
     private EnemyMovement.MovementSurface detectedGeometry;
+    // NOTE: never assigned anywhere, so it always holds the enum's default value. It is only read by IsCurrentGeometryIdentity().
     private EnemyMovement.MovementSurface currentGeometryIdentity;
 
     public EnemyMovement.MovementSurface DetectedGeometry => detectedGeometry;
@@ -31,12 +32,14 @@ public class SurfaceTraversalMovement : IMovementLogic
     private Vector3 targetPosition;
     private Quaternion targetRotation;
     private Vector3 crawlTarget;
+    // NOTE: only used inside PickNewCrawlTarget_Sphere(), which nothing calls.
     private Vector3 crawlTargetSphere;
     private Vector3 desiredSurfaceDirection;
 
     private bool isChangingSurface;
     private bool isTransitionLocked;
     private bool isTransitionAllowed;
+    // NOTE: only used inside PickNewCrawlTarget_Sphere(), which nothing calls.
     private float sphereRadius;
 
     // ---- Edge detection ----
@@ -90,6 +93,7 @@ public class SurfaceTraversalMovement : IMovementLogic
     }
 
     // Wall/ceiling rotation RotationOnWall() stub
+    // NOTE: empty method body. Nothing happens when this is called.
     public void Rotate()
     {
     }
@@ -639,6 +643,8 @@ public class SurfaceTraversalMovement : IMovementLogic
         PickNewCrawlTarget(remainingAttempts - 1, shrunkRoamDistance);
     }
 
+    // NOTE: nothing in Assets/Scripts calls this method. Its only users are the fields crawlTargetSphere and sphereRadius.
+    // Left in place in case the sphere-crawl idea is revived; candidate dead code.
     private void PickNewCrawlTarget_Sphere()
     {
         Vector3 randomSurfaceDirection = UnityEngine.Random.onUnitSphere;
@@ -671,6 +677,7 @@ public class SurfaceTraversalMovement : IMovementLogic
         return currentTraversalContext == context;
     }
 
+    // NOTE: nothing calls this, and it compares against currentGeometryIdentity, which is never assigned.
     public bool IsCurrentGeometryIdentity(EnemyMovement.MovementSurface geometryIdentity)
     {
         return currentGeometryIdentity == geometryIdentity;

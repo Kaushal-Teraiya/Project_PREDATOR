@@ -648,6 +648,8 @@ public class EnemyBrain : MonoBehaviour
         return IsInState(attackState) || IsInState(combatState);
     }
 
+    // NOTE: empty method body. It is subscribed to enemyMovement.OnLeapEnded, so it runs and does nothing.
+    // Its old body was commented out.
     private void HandleLeapEnd()
     {
         // if (GetAbility<SurfaceCrawlAbility>() != null)
