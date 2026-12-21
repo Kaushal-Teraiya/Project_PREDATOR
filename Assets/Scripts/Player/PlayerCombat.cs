@@ -20,6 +20,7 @@ public class PlayerCombat : MonoBehaviour
         if (attack.action.WasPressedThisFrame())
         {
             Camera cam = Camera.main;
+            if (cam == null) return; // no camera tagged MainCamera
             Vector3 rayOrigin = cam.transform.position + Vector3.forward * 0.5f;
             Vector3 direction = cam.transform.forward.normalized;
             RaycastHit HitInfo;

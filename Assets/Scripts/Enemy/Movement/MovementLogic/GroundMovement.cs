@@ -182,6 +182,7 @@ public class GroundMovement : IMovementLogic
 
         Vector3 direction = owner.CurrentRotationTargetPosition - transform.position;
         direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return false; // already on the target: LookRotation needs a direction
         Quaternion targetRotation = Quaternion.LookRotation(direction.normalized);
 
         transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, owner.RotationSpeed * Time.deltaTime);

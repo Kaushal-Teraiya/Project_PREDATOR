@@ -277,8 +277,20 @@ public class EnemyBrain : MonoBehaviour
         combatState = new CombatState(this);
 
         player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null)
+        {
+            Debug.LogError("[EnemyBrain] No GameObject tagged 'Player' was found, so this enemy's AI is disabled.", this);
+            enabled = false;
+            return;
+        }
         playerMovement = player.transform.GetComponent<PlayerMovement>();
         playerHealth = player.GetComponent<PlayerHealth>();
+        if (playerMovement == null || playerHealth == null)
+        {
+            Debug.LogError("[EnemyBrain] The 'Player' object needs both a PlayerMovement and a PlayerHealth component, so this enemy's AI is disabled.", this);
+            enabled = false;
+            return;
+        }
 
         currentCombatStyle = CombatStyleFactory.Create(combatStyleType, this);
         searchController = new SearchController(this);
@@ -578,6 +590,15 @@ public class EnemyBrain : MonoBehaviour
         postChase = true;
         SetChasePause(true);
         SwitchState(investigateState);
+    }
+
+    /// <summary>
+    /// Unsubscribes from the player's death event so a destroyed enemy is never called by it.
+    /// </summary>
+    private void OnDestroy()
+    {
+        if (playerHealth != null)
+            playerHealth.playerDead -= HandleEnemyStateOnPlayerDeath;
     }
 
     private void HandleEnemyStateOnPlayerDeath(bool state)

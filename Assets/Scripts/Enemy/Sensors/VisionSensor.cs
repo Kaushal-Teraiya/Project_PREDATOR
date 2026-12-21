@@ -54,10 +54,24 @@ public class VisionSensor : MonoBehaviour
     /// </summary>
     private void Start()
     {
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        // player = GameObject.FindGameObjectWithTag("Player").transform;
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null)
+        {
+            Debug.LogError("[VisionSensor] No GameObject tagged 'Player' was found, so this sensor is disabled.", this);
+            enabled = false;
+            return;
+        }
+        player = playerObject.transform;
         previousPlayerPosition = player.position;
         visibilityProvider = player.GetComponent<IVisibilityProvider>();
         playerMovement = player.GetComponent<IPlayerMovement>();
+        if (visibilityProvider == null || playerMovement == null)
+        {
+            Debug.LogError("[VisionSensor] The 'Player' object needs components implementing IVisibilityProvider and IPlayerMovement, so this sensor is disabled.", this);
+            enabled = false;
+            return;
+        }
         environmentVisibility = Mathf.Clamp01(1f - RenderSettings.fogDensity);
     }
 

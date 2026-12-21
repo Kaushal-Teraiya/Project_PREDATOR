@@ -18,8 +18,10 @@ public class DebugStateLabel : MonoBehaviour
         text.text = stateName;
         text.color = GetColor(stateName);
 
+        if (Camera.main == null) return; // no camera tagged MainCamera
         Vector3 direction = text.transform.position - Camera.main.transform.position;
         direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return; // looking straight down: LookRotation needs a direction
         text.transform.rotation = Quaternion.LookRotation(direction);
     }
 
